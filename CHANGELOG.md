@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add guided Chromium recording for standalone synthetic HTML using approved
+  data-fj markers, explicit consent and review before writing an editable draft.
+- Require a manual URL edit for replay. No raw typing or page values in drafts.
+
 ## 0.2.0
 
 - Generate three runnable starter journeys and a local JSON schema with init.

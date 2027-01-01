@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en">
   <title>Review dialog</title>
-  <button id="review">Review</button>
-  <dialog aria-label="Review"><button id="done" autofocus>Done</button></dialog>
+  <button id="review" data-fj="open">Review</button>
+  <dialog aria-label="Review">
+    <button id="done" data-fj="close" autofocus>Done</button>
+  </dialog>
   <script>
     const modal = document.querySelector("dialog");
     document.querySelector("#review").onclick = () => modal.showModal();

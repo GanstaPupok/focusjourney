@@ -1,4 +1,4 @@
-# FocusJourney 0.2.0 · release candidate
+# FocusJourney 0.3.0 · release candidate
 
 [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
 
@@ -19,6 +19,18 @@ node src/cli.js focusjourney/journeys.json
 Open `focusjourney-report/report.html`. Use a new directory for each init.
 The original `focusjourney CONFIG` CLI still works.
 
+## Guided recording
+
+After init, try `node src/cli.js record focusjourney/dialog.html --out focusjourney/draft.json`.
+Follow [the recording guide](docs/record.md). Approve only `open close` for this
+example. Enter Tab, Enter, Escape and review on separate lines. Check the
+preview before SAVE. Add `"url": "./dialog.html",` to the journey only after
+reviewing every assertion. Replay with `node src/cli.js focusjourney/draft.json`.
+
+Commands come from a terminal menu. There is no system keyboard listener.
+Recording requires a trusted, synthetic standalone page and uses an offline
+Chromium context. The regular CLI controls replay.
+
 ## Quick start from source
 
 Requires Node.js 20+ and a Playwright Chromium browser. From the project root:
@@ -37,7 +49,7 @@ If using a separately installed Chromium, set `CHROME` to its executable path be
 ## Integrate with Playwright
 
 Run `npm pack` in the source root, then install the resulting tarball in a local
-ESM project with `npm install ./focusjourney-0.2.0.tgz` after copying it there.
+ESM project with `npm install ./focusjourney-0.3.0.tgz` after copying it there.
 Use `npx --no-install focusjourney --help` in that project. The tarball contains
 the runtime and docs. Examples and tests require the source checkout. The
 package is marked private to prevent accidental npm publication.

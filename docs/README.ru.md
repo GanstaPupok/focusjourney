@@ -1,4 +1,4 @@
-# FocusJourney 0.2.0 · Краткая инструкция
+# FocusJourney 0.3.0 · Краткая инструкция
 
 Из корня распакованных исходников с Node.js 20+ выполните
 
@@ -34,3 +34,11 @@ PASS относится лишь к заданным шагам. Для пров
 Проверьте файл командой `node src/cli.js validate focusjourney/journeys.json`.
 Затем уберите слово validate и повторите запуск. Откройте
 focusjourney-report/report.html. [Подключение к Playwright и CI](start.md).
+
+Для записи после init выполните
+`node src/cli.js record focusjourney/dialog.html --out focusjourney/draft.json`.
+Проверьте тестовую страницу, подтвердите TRUST, укажите open close и вводите
+Tab, Enter, Escape, review по одной команде в строке. После проверки шагов
+введите SAVE. Добавьте в сценарий поле `"url": "./dialog.html"` вручную
+и запустите `node src/cli.js focusjourney/draft.json`.
+Используйте только учебные страницы без личных данных. [Ограничения](record.md).

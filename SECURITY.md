@@ -21,3 +21,8 @@ the canonical repository if available. Otherwise request a private contact
 through a neutral issue with no details. Do not share sensitive reproductions
 publicly. Include affected versions and a minimal sanitized test privately.
 This candidate has no guaranteed response time or maintenance window.
+
+Guided recording accepts only a reviewed synthetic standalone HTML file.
+Use the command vocabulary in docs/record.md. Never enter private text or
+credentials. Shell history and terminal echo are outside the application.
+Read each draft before adding its URL. Replay uses normal CLI networking.
