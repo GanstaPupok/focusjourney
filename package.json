@@ -1,6 +1,6 @@
 {
   "name": "focusjourney",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Explicit keyboard journey regression checks for Playwright",
   "type": "module",
   "exports": {
@@ -31,7 +31,9 @@
     "test:apps": "node validation/apps.mjs",
     "check:pack": "node validation/check-pack.mjs",
     "check:demo": "node validation/demo.mjs",
-    "capture:demo": "node validation/demo.mjs --capture"
+    "capture:demo": "node validation/demo.mjs --capture",
+    "pack:release": "node validation/pack.mjs",
+    "test:components": "node validation/components.mjs"
   },
   "dependencies": {
     "playwright": "1.66.1"

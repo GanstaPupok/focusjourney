@@ -1,4 +1,4 @@
-# FocusJourney 0.6.0
+# FocusJourney 0.7.0
 
 **Does focus return to the right button after Escape?** FocusJourney runs
 keyboard journeys in Playwright and shows which key moved focus away from
@@ -10,7 +10,7 @@ checks in your own tests.
 ## First run from npm
 
 Use Node.js 20+ in a project with a package.json. In an empty folder start
-with `npm init -y`. The commands below require FocusJourney 0.6.0 or newer.
+with `npm init -y`. The commands below require FocusJourney 0.7.0 or newer.
 
 ```sh
 npm install --save-dev focusjourney
@@ -54,6 +54,33 @@ failure in our example. It makes no claim about another application.
 Use `--out DIR` for separate reports. Reusing a directory replaces its
 report files. For CI use the passing starter or your reviewed configuration.
 [Set up a Playwright Test spec and GitHub Actions](docs/start.md).
+
+## Compare two CLI reports
+
+Save each run in a different directory. These commands use the local
+starter from init. Run the second command after the change under review.
+
+```sh
+npx --no-install focusjourney focusjourney/journeys.json --out before
+npx --no-install focusjourney focusjourney/journeys.json --out after
+npx --no-install focusjourney compare before/report.json after/report.json
+```
+
+**0 means unchanged, 1 means different (including fixes), 2 means invalid
+input.** The final count of current FAIL/REVIEW journeys includes unchanged
+failures. Keep the ordinary test exit status as your CI gate. The comparison
+is a separate diagnostic. Compare fresh artifacts only. An interrupted run
+may leave an older report in the output directory.
+
+Use schema v1 CLI reports from the same browser engine with unique journey
+names. A rename appears as a removal and an addition. The numbers refer to
+one-based positions in the two reports. The comparison checks actions, step
+statuses, finding codes and skipped step counts. It ignores order of journeys,
+durations, labels, tab counts and DOM observations. Reports omit selectors,
+so unchanged results cannot prove the test or the destination stayed the same.
+
+The command reads two local JSON files (up to 16 MiB each) without launching
+a browser. It prints no names, labels or page data. [CI example](docs/start.md).
 
 ## Cross-browser runs
 
@@ -152,6 +179,13 @@ Steps may combine checks; `reachable` cannot be combined with `press`. Checks us
 - Local checks cover Chromium, Firefox and WebKit on Linux. Screen readers and physical devices need separate testing.
 - No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
 - This is an early public release. The API may change before 1.0; see the changelog.
+
+## Reproduce component checks
+
+[Three small integrations](docs/COMPONENTS.md) exercise an actual Bootstrap
+dropdown, accordion-js and focus-trap on synthetic pages. Each checks the
+component state separately from keyboard focus. A deliberately incorrect
+expectation is used as a control. No runtime dependency was added.
 
 ## Reproduce application checks
 

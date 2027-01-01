@@ -31,7 +31,7 @@ async function config(t) {
   };
 }
 test("CLI version and help", async () => {
-  assert.equal((await invoke("--version")).stdout.trim(), "0.6.0");
+  assert.equal((await invoke("--version")).stdout.trim(), "0.7.0");
   assert.match((await invoke("--help")).stdout, /Usage/);
   assert.equal((await invoke()).code, 2);
 });
@@ -209,4 +209,86 @@ test("missing browser points to the specific install command", async (t) => {
   assert.equal(result.code, 2);
   assert.match(result.stderr, /npx playwright install chromium --only-shell/);
   assert.ok(!result.stderr.includes(dir));
+});
+async function comparePair(t) {
+  const dir = await mkdtemp(join(tmpdir(), "fj-compare-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, "report.json"),
+    next = join(dir, "next.json");
+  assert.equal((await invoke("demo", "--out", dir)).code, 1);
+  const rows = JSON.parse(await readFile(path));
+  for (const [i, row] of rows.entries()) row.name = "PRIVATE" + i;
+  await writeFile(path, JSON.stringify(rows));
+  return async (edit) => {
+    const copy = structuredClone(rows);
+    const value = edit(copy) ?? copy;
+    await writeFile(
+      next,
+      typeof value === "string" ? value : JSON.stringify(value),
+    );
+    const result = await invoke("compare", path, next);
+    assert.doesNotMatch(result.stdout + result.stderr, /PRIVATE/);
+    return result;
+  };
+}
+test("compare ignores timings, labels and order while retaining known failures", async (t) => {
+  const compare = await comparePair(t);
+  const r = await compare((rows) => {
+    rows[0].steps[0].label = "PRIVATE";
+    rows[0].ms = 999;
+    rows.reverse();
+  });
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /changed journeys: 0 .*current FAIL\/REVIEW: 1/);
+});
+test("compare shows changed codes, fixes, additions and removals", async (t) => {
+  const compare = await comparePair(t);
+  const diff = await compare((rows) => {
+    rows[1].steps[2].findings.pop();
+  });
+  assert.equal(diff.code, 1);
+  assert.match(
+    diff.stdout,
+    /Step 3: Escape FAIL FOCUS_LOST FOCUS_MISMATCH -> Escape FAIL FOCUS_MISMATCH/,
+  );
+  const fixed = await compare((rows) => {
+    rows[1] = { ...rows[0], name: rows[1].name };
+  });
+  assert.equal(fixed.code, 1);
+  assert.match(fixed.stdout, /FAIL -> after #2 PASS/);
+  const renamed = await compare((rows) => {
+    rows[0].name = "PRIVATE NEW";
+  });
+  assert.equal(renamed.code, 1);
+  assert.match(renamed.stdout, /Removed before #1/);
+  assert.match(renamed.stdout, /Added after #1/);
+});
+test("compare rejects ambiguous, inconsistent, malformed and mismatched inputs", async (t) => {
+  const compare = await comparePair(t);
+  for (const edit of [
+    (rows) => {
+      rows[1].name = rows[0].name;
+    },
+    (rows) => {
+      rows[1].status = "PASS";
+    },
+    (rows) => {
+      rows[0].schemaVersion = 2;
+    },
+    (rows) => {
+      rows[0].steps[0].action = "PRIVATE";
+    },
+    (rows) => {
+      rows.forEach((r) => (r.browser = "webkit"));
+    },
+    () => "{PRIVATE",
+    () => [],
+    () => [null],
+  ])
+    assert.equal((await compare(edit)).code, 2);
+  assert.equal(
+    (await invoke("compare", "https://example.invalid", "x")).code,
+    2,
+  );
+  assert.equal((await invoke("compare", "a")).code, 2);
 });

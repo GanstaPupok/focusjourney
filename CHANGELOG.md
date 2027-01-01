@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Compare two local CLI reports by journey name and step outcome. The bare
+  command compare is reserved. Use ./compare for a file with that name.
+- Add pinned, source-only keyboard checks for Bootstrap Dropdown, accordion-js
+  and focus-trap with separate state checks and negative controls.
+- Keep relative screenshots in the checkout and use public GitHub image URLs
+  in the staged npm release. No screenshot binaries in the npm package.
+
 ## 0.6.0
 
 - Run the bundled focus restoration exercise with focusjourney demo.

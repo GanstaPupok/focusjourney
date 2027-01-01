@@ -26,7 +26,7 @@ const [pkg] = JSON.parse(
 );
 assert.equal(pkg.version, manifest.version);
 assert.equal(pkg.name, manifest.name);
-const expected = [
+export const expected = [
   "CHANGELOG.md",
   "CONTRIBUTING.md",
   "LICENSE",
@@ -34,12 +34,14 @@ const expected = [
   "SECURITY.md",
   "package.json",
   "docs/APPS.md",
+  "docs/COMPONENTS.md",
   "docs/browsers.md",
   "docs/QA.md",
   "docs/README.ru.md",
   "docs/record.md",
   "docs/start.md",
   "src/cli.js",
+  "src/compare.js",
   "src/demo/dialog.html",
   "src/demo/journeys.json",
   "src/index.js",

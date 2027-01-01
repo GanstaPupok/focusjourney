@@ -97,3 +97,28 @@ jobs:
 The job does not upload reports. Review any metadata and labels before
 sharing. The FocusJourney source CI separately checks the expected control
 with `npm run check:demo`. Never suppress all nonzero exits.
+
+## Inspect a change against a baseline
+
+Use a reviewed, sanitized baseline from the same engine, such as
+`baseline/report.json`. Save it outside the current output directory.
+Replace the final CLI run in the example above with the following steps
+in a fresh runner. The normal test retains its exit status. The diagnostic
+step runs even on test failure when a new report exists.
+
+```yaml
+      - run: npx --no-install focusjourney focusjourney/journeys.json --out current
+      - name: Compare local results
+        if: ${{ !cancelled() && hashFiles('current/report.json') != '' }}
+        shell: bash
+        run: |
+          rc=0
+          npx --no-install focusjourney compare baseline/report.json current/report.json || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+```
+
+Here exit 1 means a difference worth inspecting, including a fix. Only
+the test step decides whether the current behavior passed. Exit 2 from
+compare fails the diagnostic because the files cannot be compared.
+Review reports before storing them. No automatic cross-run downloads,
+credentials or uploads are required.

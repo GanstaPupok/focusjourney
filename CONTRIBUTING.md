@@ -28,3 +28,12 @@ validation scripts and source examples. It includes the init templates.
 Before any public registry release, verify the package name, owner access,
 license, package contents, supported versions and authorization again.
 Never commit registry configuration or credentials.
+
+For a release candidate run `npm run pack:release` from a trusted clean
+checkout. It validates the file list, prepares a temporary package without
+the private flag, converts image links in both READMEs to raw GitHub main
+URLs and writes a new tgz without overwriting a prior build. It does not
+publish. Ordinary npm pack retains the checkout guard and relative links.
+Verify all media at the matching public main revision before registry release.
+The local source docs remain usable offline. The registry docs depend on
+the public GitHub paths and may show newer screenshots as main changes.

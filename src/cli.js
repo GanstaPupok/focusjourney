@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { compare } from "./compare.js";
 import { record } from "./record.js";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -9,15 +10,16 @@ import { runJourney, renderReport } from "./index.js";
 const args = process.argv.slice(2);
 const help = () =>
   console.log(
-    "Usage: focusjourney demo [--out DIR] [--browser ENGINE] (intentional control, exit 1)\n       focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
+    "Usage: focusjourney demo [--out DIR] [--browser ENGINE] (intentional control, exit 1)\n       focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney compare BEFORE.json AFTER.json (0 same, 1 changed, 2 invalid)\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
   );
-if (args.length === 1 && args[0] === "--version") console.log("0.6.0");
+if (args.length === 1 && args[0] === "--version") console.log("0.7.0");
 else if (!args.length || args[0] === "--help") {
   help();
   process.exitCode = args.length ? 0 : 2;
 } else
   try {
-    if (args[0] === "record") await record(args.slice(1));
+    if (args[0] === "compare") process.exitCode = await compare(args.slice(1));
+    else if (args[0] === "record") await record(args.slice(1));
     else if (args[0] === "init") {
       if (args.length > 2 || args[1]?.startsWith("-"))
         throw Error("Usage: focusjourney init [NEW_DIR]");

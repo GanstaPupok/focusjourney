@@ -420,7 +420,7 @@ kbd{justify-self:start;border:1px solid #bcc7da;box-shadow:0 2px #d2dbea;border-
 li p{margin:8px 0 2px 32px;font-size:15px}
 code{font-weight:700}footer{margin:18px 4px}
 @media(max-width:690px){body{padding:12px}header,.title,li{padding:14px}.row{grid-template-columns:18px 1fr auto;gap:6px}.label{grid-column:2/-1}.row strong{grid-row:1;grid-column:3}.row small{grid-column:2/-1}li p{margin-left:0}.stats{gap:16px}}
-</style><main><header><div><div class="brand">FOCUSJOURNEY · 0.6.0</div><h1>Keyboard journey report</h1></div>
+</style><main><header><div><div class="brand">FOCUSJOURNEY · 0.7.0</div><h1>Keyboard journey report</h1></div>
 <div class="stats">${Object.entries(counts)
     .map(([k, v]) => `<div class="${k}"><span>${v}</span>${k}</div>`)
     .join("")}</div></header>

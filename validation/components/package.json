@@ -1,0 +1,11 @@
+{
+  "name": "focusjourney-local-components",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "accordion-js": "3.3.4",
+    "bootstrap": "5.3.3",
+    "focus-trap": "7.6.5",
+    "tabbable": "6.2.0"
+  }
+}
