@@ -1,0 +1,40 @@
+{
+  "$schema": "./schema.json",
+  "journeys": [
+    {
+      "name": "Dialog restores focus",
+      "url": "dialog.html",
+      "steps": [
+        { "press": "Tab", "focus": "#review" },
+        {
+          "press": "Enter",
+          "focus": "#done",
+          "within": "dialog[open]",
+          "checkVisible": true
+        },
+        { "press": "Escape", "outside": "dialog", "focus": "#review" }
+      ]
+    },
+    {
+      "name": "Navigate the action menu",
+      "url": "menu.html",
+      "steps": [
+        { "press": "Tab", "focus": "#actions" },
+        { "press": "Enter", "focus": "#copy", "within": "#menu" },
+        { "press": "ArrowDown", "focus": "#edit" },
+        { "press": "Escape", "focus": "#actions[aria-expanded=false]" }
+      ]
+    },
+    {
+      "name": "Change a preference and return",
+      "url": "form.html",
+      "steps": [
+        { "press": "Tab", "focus": "#nickname" },
+        { "press": "Tab", "focus": "#notify" },
+        { "press": "Space", "focus": "#notify:checked" },
+        { "press": "Tab", "focus": "#preview" },
+        { "press": "Shift+Tab", "focus": "#notify:checked" }
+      ]
+    }
+  ]
+}

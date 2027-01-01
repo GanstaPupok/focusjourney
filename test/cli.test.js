@@ -31,7 +31,7 @@ async function config(t) {
   };
 }
 test("CLI version and help", async () => {
-  assert.equal((await invoke("--version")).stdout.trim(), "0.1.1");
+  assert.equal((await invoke("--version")).stdout.trim(), "0.2.0");
   assert.match((await invoke("--help")).stdout, /Usage/);
   assert.equal((await invoke()).code, 2);
 });
@@ -105,4 +105,26 @@ test("remote redirect does not produce a successful report", async (t) => {
     res.end();
   });
   assert.equal((await run(url)).code, 2);
+});
+test("init is non-destructive, validate diagnoses the step, all three examples run", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "fj-starter-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const target = join(dir, "kit"),
+    file = join(target, "journeys.json");
+  assert.equal((await invoke("init", target)).code, 0);
+  const config = JSON.parse(await readFile(file));
+  assert.equal((await invoke("validate", file)).code, 0);
+  const run = await invoke(file, "--out", dir);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.equal(JSON.parse(await readFile(join(dir, "report.json"))).length, 3);
+  config.journeys[1].steps[2].pres = "Tab";
+  await writeFile(file, JSON.stringify(config));
+  assert.equal((await invoke("init", target)).code, 2);
+  const bad = await invoke("validate", file);
+  assert.equal(bad.code, 2);
+  assert.match(bad.stderr, /journeys\[1\].*steps\[2\]/);
+  await writeFile(file, '{"secret":"REDACTED_FIXTURE"');
+  const broken = await invoke("validate", file);
+  assert.equal(broken.code, 2);
+  assert.doesNotMatch(broken.stderr, /REDACTED_FIXTURE/);
 });

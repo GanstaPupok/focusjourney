@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <title>Actions</title>
+  <button
+    id="actions"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="menu"
+  >
+    Actions
+  </button>
+  <div id="menu" role="menu" aria-label="Actions" hidden>
+    <button id="copy" role="menuitem" tabindex="-1">Copy</button>
+    <button id="edit" role="menuitem" tabindex="-1">Edit</button>
+  </div>
+  <script>
+    const trigger = document.querySelector("#actions"),
+      panel = document.querySelector("#menu");
+    function toggle(open) {
+      panel.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) panel.firstElementChild.focus();
+      else trigger.focus();
+    }
+    trigger.onclick = () => toggle(panel.hidden);
+    panel.onclick = () => toggle(false);
+    panel.onkeydown = (e) => {
+      if (e.key === "Escape") toggle(false);
+      if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+        e.preventDefault();
+        const items = [...panel.children];
+        items[
+          (items.indexOf(document.activeElement) + 1) % items.length
+        ].focus();
+      }
+    };
+  </script>
+</html>

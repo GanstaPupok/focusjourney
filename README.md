@@ -1,8 +1,23 @@
-# FocusJourney 0.1.1 · release candidate
+# FocusJourney 0.2.0 · release candidate
 
 [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
 
 FocusJourney is a small Playwright helper and CLI for testing explicit keyboard-only workflows: move focus with Tab, enter a menu or dialog, stay in the correct container, close it, and verify focus returns. It produces an offline JSON and HTML report with specific failed assertions. It complements axe, manual screen-reader testing and the accessibility scanner ecosystem. It is not a WCAG compliance scanner.
+
+## Start with a dialog, menu and form
+
+[Five-minute setup and integration guide](docs/start.md) covers Playwright
+Test, GitHub Actions and editing a test. With dependencies and Chromium
+installed, run
+
+```sh
+node src/cli.js init
+node src/cli.js validate focusjourney/journeys.json
+node src/cli.js focusjourney/journeys.json
+```
+
+Open `focusjourney-report/report.html`. Use a new directory for each init.
+The original `focusjourney CONFIG` CLI still works.
 
 ## Quick start from source
 
@@ -22,7 +37,7 @@ If using a separately installed Chromium, set `CHROME` to its executable path be
 ## Integrate with Playwright
 
 Run `npm pack` in the source root, then install the resulting tarball in a local
-ESM project with `npm install ./focusjourney-0.1.1.tgz` after copying it there.
+ESM project with `npm install ./focusjourney-0.2.0.tgz` after copying it there.
 Use `npx --no-install focusjourney --help` in that project. The tarball contains
 the runtime and docs. Examples and tests require the source checkout. The
 package is marked private to prevent accidental npm publication.

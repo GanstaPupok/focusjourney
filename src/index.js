@@ -28,48 +28,56 @@ export function validateJourney(journey) {
   )
     throw Error("A journey needs a name and 1–250 steps.");
   for (const [i, s] of journey.steps.entries()) {
-    if (
-      !s ||
-      typeof s !== "object" ||
-      Object.keys(s).some((k) => !permitted.has(k))
-    )
-      throw Error("Unknown step property at " + (i + 1));
-    if (
-      s.press !== undefined &&
-      (typeof s.press !== "string" || !KEYS.test(s.press))
-    )
-      throw Error("Unsupported key at step " + (i + 1));
-    for (const k of checks)
-      if (s[k] !== undefined && (typeof s[k] !== "string" || !s[k].trim()))
-        throw Error("Selector must be a non-empty string at step " + (i + 1));
-    if (s.reachable && s.press)
-      throw Error("reachable and press are exclusive");
-    if (
-      !s.press &&
-      !checks.some((k) => s[k]) &&
-      !s.expectNoFocusLoss &&
-      !s.checkVisible
-    )
-      throw Error("Empty operation at step " + (i + 1));
-    if (s.maxTabs !== undefined && !s.reachable)
-      throw Error("maxTabs requires reachable");
-    if (s.reachable && s.timeoutMs !== undefined)
-      throw Error("Use maxTabs instead of timeoutMs for reachable");
-    if (
-      s.maxTabs !== undefined &&
-      (!Number.isInteger(s.maxTabs) || s.maxTabs < 1 || s.maxTabs > 100)
-    )
-      throw Error("maxTabs must be 1–100");
-    if (
-      s.timeoutMs !== undefined &&
-      (!Number.isInteger(s.timeoutMs) || s.timeoutMs < 0 || s.timeoutMs > 10000)
-    )
-      throw Error("timeoutMs must be 0–10000");
-    if (s.label !== undefined && typeof s.label !== "string")
-      throw Error("label must be text");
-    for (const k of ["allowBody", "checkVisible", "expectNoFocusLoss"])
-      if (s[k] !== undefined && typeof s[k] !== "boolean")
-        throw Error(k + " must be boolean");
+    try {
+      if (
+        !s ||
+        typeof s !== "object" ||
+        Object.keys(s).some((k) => !permitted.has(k))
+      )
+        throw Error(
+          "Unknown step property. Check schema.json at step " + (i + 1),
+        );
+      if (
+        s.press !== undefined &&
+        (typeof s.press !== "string" || !KEYS.test(s.press))
+      )
+        throw Error("Unsupported key at step " + (i + 1));
+      for (const k of checks)
+        if (s[k] !== undefined && (typeof s[k] !== "string" || !s[k].trim()))
+          throw Error("Selector must be a non-empty string at step " + (i + 1));
+      if (s.reachable && s.press)
+        throw Error("reachable and press are exclusive");
+      if (
+        !s.press &&
+        !checks.some((k) => s[k]) &&
+        !s.expectNoFocusLoss &&
+        !s.checkVisible
+      )
+        throw Error("Empty operation at step " + (i + 1));
+      if (s.maxTabs !== undefined && !s.reachable)
+        throw Error("maxTabs requires reachable");
+      if (s.reachable && s.timeoutMs !== undefined)
+        throw Error("Use maxTabs instead of timeoutMs for reachable");
+      if (
+        s.maxTabs !== undefined &&
+        (!Number.isInteger(s.maxTabs) || s.maxTabs < 1 || s.maxTabs > 100)
+      )
+        throw Error("maxTabs must be 1–100");
+      if (
+        s.timeoutMs !== undefined &&
+        (!Number.isInteger(s.timeoutMs) ||
+          s.timeoutMs < 0 ||
+          s.timeoutMs > 10000)
+      )
+        throw Error("timeoutMs must be 0–10000");
+      if (s.label !== undefined && typeof s.label !== "string")
+        throw Error("label must be text");
+      for (const k of ["allowBody", "checkVisible", "expectNoFocusLoss"])
+        if (s[k] !== undefined && typeof s[k] !== "boolean")
+          throw Error(k + " must be boolean");
+    } catch (e) {
+      throw Error("steps[" + i + "]: " + e.message);
+    }
   }
   return journey;
 }
@@ -322,8 +330,8 @@ export function renderReport(results) {
     ]),
   );
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusJourney report</title><style>
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#17233c;margin:0;padding:24px}main{max-width:1020px;margin:auto}h1{font-size:clamp(24px,5vw,36px);margin:0}p{line-height:1.55}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.card,section{background:white;border:1px solid #dfe5ef;border-radius:12px;padding:18px}.card{flex:1;min-width:110px}.count{font-size:34px;font-weight:800}.PASS{color:#176846}.FAIL{color:#a2263b}.REVIEW{color:#855200}section{margin:12px 0}h2{font-size:18px;margin:0 0 8px}li{margin:8px 0;padding:8px 0;border-bottom:1px solid #dfe5ef}small{color:#4d5e75}ol{padding-left:22px}.badge{display:inline-block;font-size:12px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:3px 6px;margin-right:8px}</style>
-<main><p><strong>FOCUSJOURNEY / 0.1.1</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
+*{box-sizing:border-box}body{overflow-wrap:anywhere;font-family:system-ui,sans-serif;background:#f4f6fb;color:#17233c;margin:0;padding:24px}main{max-width:1020px;margin:auto}h1{font-size:clamp(24px,5vw,36px);margin:0}p{line-height:1.55}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.card,section{background:white;border:1px solid #dfe5ef;border-radius:12px;padding:18px}.card{flex:1;min-width:110px}.count{font-size:34px;font-weight:800}.PASS{color:#176846}.FAIL{color:#a2263b}.REVIEW{color:#855200}section{margin:12px 0}h2{font-size:18px;margin:0 0 8px}li{margin:8px 0;padding:8px 0;border-bottom:1px solid #dfe5ef}small{color:#4d5e75}ol{padding-left:22px}.badge{display:inline-block;font-size:12px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:3px 6px;margin-right:8px}</style>
+<main><p><strong>FOCUSJOURNEY / 0.2.0</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
     counts,
   )
     .map(
@@ -331,5 +339,6 @@ export function renderReport(results) {
         `<div class="card"><strong class="${k}">${k}</strong><div class="count">${v}</div></div>`,
     )
     .join("")}</div>
-${results.map((r) => `<section><h2><span class="badge ${escape(r.status)}">${escape(r.status)}</span>${escape(r.name)}</h2><small>${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small><ol>${r.steps.map((s) => `<li><strong class="${escape(s.status)}">${escape(s.status)}</strong> · ${escape(s.label)} <small>(${escape(s.action)})</small>${s.findings.map((f) => `<p><b>${escape(f.code)}</b>: ${escape(f.message)}</p>`).join("")}</li>`).join("")}</ol></section>`).join("")}<p><small>By design, no form values, URLs, page text, network bodies, cookies or screenshots are recorded. Scenario labels are user-supplied; review before sharing.</small></p></main></html>`;
+<nav aria-label="Needs attention">${results.map((r, i) => (r.status === "PASS" ? "" : `<p><a href="#journey-${i}">${escape(r.status)} · ${escape(r.name)}</a></p>`)).join("")}</nav>
+${results.map((r, i) => `<section id="journey-${i}"><h2><span class="badge ${escape(r.status)}">${escape(r.status)}</span>${escape(r.name)}</h2><small>${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small><ol>${r.steps.map((s) => `<li><strong class="${escape(s.status)}">${escape(s.status)}</strong> · ${escape(s.label)} <small>(${escape(s.action)})</small>${s.actual ? `<small> · ${s.actual.lost ? "focus lost" : escape(s.actual.tag)}${s.actual.hidden ? " · hidden" : ""}${s.actual.offscreen ? " · outside viewport" : ""}</small>` : ""}${s.findings.map((f) => `<p><b>${escape(f.code)}</b>: ${escape(f.message)}</p>`).join("")}</li>`).join("")}</ol></section>`).join("")}<p><small>By design, no form values, URLs, page text, network bodies, cookies or screenshots are recorded. Scenario labels are user-supplied; review before sharing.</small></p></main></html>`;
 }

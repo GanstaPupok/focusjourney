@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.1 (release candidate)
+## 0.2.0
+
+- Generate three runnable starter journeys and a local JSON schema with init.
+- Validate config before launch and identify the failing journey and step.
+- Add report navigation, observed focus metadata and CLI finding codes.
+
+## 0.1.1
 
 - Require real focus for outside and visibility assertions unless allowBody is set.
 - Follow slots in open shadow trees. Stop Tab search on invalid companion CSS.

@@ -1,0 +1,144 @@
+{
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "const": "./schema.json"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 250,
+            "items": {
+              "type": "object",
+              "properties": {
+                "focus": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "within": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "outside": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "reachable": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "allowBody": {
+                  "type": "boolean"
+                },
+                "checkVisible": {
+                  "type": "boolean"
+                },
+                "expectNoFocusLoss": {
+                  "type": "boolean"
+                },
+                "press": {
+                  "enum": [
+                    "Tab",
+                    "Shift+Tab",
+                    "Escape",
+                    "Enter",
+                    "Space",
+                    "ArrowUp",
+                    "ArrowDown",
+                    "ArrowLeft",
+                    "ArrowRight",
+                    "Home",
+                    "End",
+                    "PageUp",
+                    "PageDown"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "maxTabs": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": ["press"]
+                },
+                {
+                  "required": ["focus"]
+                },
+                {
+                  "required": ["within"]
+                },
+                {
+                  "required": ["outside"]
+                },
+                {
+                  "required": ["reachable"]
+                },
+                {
+                  "required": ["checkVisible"],
+                  "properties": {
+                    "checkVisible": {
+                      "const": true
+                    }
+                  }
+                },
+                {
+                  "required": ["expectNoFocusLoss"],
+                  "properties": {
+                    "expectNoFocusLoss": {
+                      "const": true
+                    }
+                  }
+                }
+              ],
+              "dependencies": {
+                "maxTabs": ["reachable"]
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["reachable", "press"]
+                  },
+                  {
+                    "required": ["reachable", "timeoutMs"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": ["name", "url", "steps"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["journeys"],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
