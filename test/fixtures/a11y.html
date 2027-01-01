@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>A11y Dialog integration</title>
+  <style>
+    [aria-hidden="true"] {
+      display: none;
+    }
+    button,
+    input {
+      padding: 10px;
+      margin: 8px;
+    }
+  </style>
+  <button id="open" data-a11y-dialog-show="modal">Open</button
+  ><button id="outside">Outside</button>
+  <div id="modal" aria-hidden="true" aria-labelledby="heading">
+    <div role="document">
+      <h2 id="heading">Dialog</h2>
+      <label>Note<input id="note" autofocus /></label
+      ><button id="close" data-a11y-dialog-hide>Close</button>
+    </div>
+  </div>
+  <script src="../../node_modules/a11y-dialog/dist/a11y-dialog.min.js"></script>
+  <script>
+    new A11yDialog(document.getElementById("modal"));
+  </script>
+</html>

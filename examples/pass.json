@@ -1,0 +1,46 @@
+{
+  "journeys": [
+    {
+      "name": "Checkout \u2014 corrected",
+      "url": "../test/fixtures/shop.html?mode=good",
+      "steps": [
+        {
+          "press": "Tab",
+          "focus": "#open",
+          "label": "Reach checkout"
+        },
+        {
+          "press": "Enter",
+          "focus": "#note",
+          "within": "#modal",
+          "checkVisible": true,
+          "label": "Open and focus inside modal"
+        },
+        {
+          "press": "Tab",
+          "focus": "#close",
+          "within": "#modal",
+          "label": "Reach close"
+        },
+        {
+          "press": "Tab",
+          "focus": "#note",
+          "within": "#modal",
+          "label": "Cycle inside modal"
+        },
+        {
+          "press": "Shift+Tab",
+          "focus": "#close",
+          "within": "#modal",
+          "label": "Reverse cycle"
+        },
+        {
+          "press": "Escape",
+          "focus": "#open",
+          "outside": "#modal",
+          "label": "Close and restore original focus"
+        }
+      ]
+    }
+  ]
+}

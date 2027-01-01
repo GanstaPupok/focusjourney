@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>MicroModal integration</title>
+  <style>
+    [aria-hidden="true"] {
+      display: none;
+    }
+    button,
+    input {
+      padding: 10px;
+      margin: 8px;
+    }
+  </style>
+  <button id="open" data-micromodal-trigger="modal">Open</button
+  ><button id="outside">Outside</button>
+  <div id="modal" aria-hidden="true">
+    <div tabindex="-1" data-micromodal-close>
+      <div role="dialog" aria-modal="true" aria-labelledby="heading">
+        <h2 id="heading">Dialog</h2>
+        <label>Note<input id="note" /></label
+        ><button id="close" data-micromodal-close>Close</button>
+      </div>
+    </div>
+  </div>
+  <script src="../../node_modules/micromodal/dist/micromodal.min.js"></script>
+  <script>
+    MicroModal.init({ awaitOpenAnimation: false, awaitCloseAnimation: false });
+  </script>
+</html>

@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+import { chromium } from "playwright";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { validateJourney, runJourney, renderReport } from "./index.js";
+const args = process.argv.slice(2);
+const help = () =>
+  console.log(
+    "Usage: focusjourney <config.json> [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
+  );
+if (args.length === 1 && args[0] === "--version") console.log("0.1.1");
+else if (!args.length || args[0] === "--help") {
+  help();
+  process.exitCode = args.length ? 0 : 2;
+} else
+  try {
+    const path = resolve(args.shift());
+    let out = "focusjourney-report",
+      executablePath = process.env.CHROME,
+      allowRemote = false;
+    while (args.length) {
+      const arg = args.shift();
+      if (
+        arg === "--out" &&
+        args.length &&
+        !args[0].startsWith("--") &&
+        args[0].trim()
+      )
+        out = args.shift();
+      else if (
+        arg === "--executable-path" &&
+        args.length &&
+        !args[0].startsWith("--") &&
+        args[0].trim()
+      )
+        executablePath = args.shift();
+      else if (arg === "--allow-remote") allowRemote = true;
+      else throw Error("Invalid argument: " + arg);
+    }
+    const config = JSON.parse(await readFile(path, "utf8"));
+    if (
+      !config ||
+      Object.keys(config).some((k) => k !== "journeys") ||
+      !Array.isArray(config.journeys) ||
+      !config.journeys.length ||
+      config.journeys.length > 100
+    )
+      throw Error("Config needs 1–100 journeys");
+    const prepared = config.journeys.map((j) => {
+      validateJourney(j);
+      if (Object.keys(j).some((k) => !["url", "steps", "name"].includes(k)))
+        throw Error("Unknown journey property");
+      if (
+        typeof j.url !== "string" ||
+        !j.url.trim() ||
+        j.url.includes(String.fromCharCode(92)) ||
+        /^file:\/{4}/i.test(j.url.trim())
+      )
+        throw Error("Each journey needs url.");
+      const url = new URL(j.url, pathToFileURL(path));
+      return { j, url };
+    });
+    const local = (u) =>
+      (u.protocol === "file:" && !u.host && !u.pathname.startsWith("//")) ||
+      (["http:", "https:"].includes(u.protocol) &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname));
+    for (const { url } of prepared)
+      if (
+        url.username ||
+        url.password ||
+        (url.protocol === "file:" && !local(url)) ||
+        !["file:", "http:", "https:"].includes(url.protocol) ||
+        (!allowRemote && !local(url))
+      )
+        throw Error(
+          "Refusing URL. Use local files or loopback, or --allow-remote for authorized HTTP(S). Credentials are forbidden.",
+        );
+    const browser = await chromium.launch({
+      executablePath,
+      headless: true,
+      // Chromium may follow redirects without another Playwright route callback.
+      // Send non-loopback traffic to a closed proxy as a second guard.
+      ...(!allowRemote && {
+        proxy: {
+          server: "http://127.0.0.1:1",
+          bypass: "localhost,127.0.0.1,[::1]",
+        },
+      }),
+    });
+    const results = [];
+    try {
+      for (const { j, url } of prepared) {
+        const ctx = await browser.newContext({
+          serviceWorkers: "block",
+          viewport: { width: 1000, height: 720 },
+        });
+        if (!allowRemote) await ctx.routeWebSocket("**/*", (ws) => ws.close());
+        if (!allowRemote)
+          await ctx.route("**/*", (route) => {
+            const u = new URL(route.request().url());
+            return local(u) ? route.continue() : route.abort();
+          });
+        try {
+          const page = await ctx.newPage();
+          const response = await page.goto(url.href, {
+            waitUntil: "domcontentloaded",
+            timeout: 15000,
+          });
+          if (response && !response.ok())
+            throw Error("Page returned HTTP " + response.status());
+          if (!allowRemote && !local(new URL(page.url())))
+            throw Error("Unexpected non-local navigation");
+          const result = await runJourney(page, j);
+          if (!allowRemote && !local(new URL(page.url())))
+            throw Error("Unexpected non-local navigation");
+          results.push(result);
+          console.log(result.status + " " + result.name);
+        } finally {
+          await ctx.close();
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+    await mkdir(resolve(out), { recursive: true });
+    await writeFile(
+      resolve(out, "report.json"),
+      JSON.stringify(results, null, 2) + "\n",
+    );
+    await writeFile(resolve(out, "report.html"), renderReport(results));
+    process.exitCode = results.some((r) => r.status !== "PASS") ? 1 : 0;
+  } catch (e) {
+    console.error("FocusJourney: " + e.message);
+    process.exitCode = 2;
+  }

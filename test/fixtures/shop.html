@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Keyboard checkout fixture</title
+  ><style>
+    body {
+      font-family: system-ui;
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f6f7fb;
+      color: #14243b;
+    }
+    button,
+    input {
+      font: inherit;
+      padding: 12px;
+      margin: 8px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #185fbc;
+      outline-offset: 3px;
+    }
+    section {
+      border: 2px solid #9aacc5;
+      padding: 20px;
+      background: white;
+      margin: 20px 0;
+    }
+    .muted {
+      opacity: 0;
+    }
+  </style>
+  <main>
+    <h1>Test checkout</h1>
+    <p>This is an inert local fixture. No order is placed.</p>
+    <button id="open">Review order</button
+    ><button id="outside">Continue browsing</button>
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="heading"
+      id="modal"
+      hidden
+    >
+      <h2 id="heading">Review order</h2>
+      <label>Delivery note<input id="note" /></label
+      ><button id="close">Close</button>
+    </section>
+  </main>
+  <script>
+    const mode = new URLSearchParams(location.search).get("mode") || "good";
+    const open = document.querySelector("#open"),
+      modal = document.querySelector("#modal"),
+      note = document.querySelector("#note"),
+      close = document.querySelector("#close"),
+      outside = document.querySelector("#outside");
+    open.addEventListener("click", () => {
+      modal.hidden = false;
+      note.focus();
+      if (mode === "hidden") note.classList.add("muted");
+    });
+    function hide() {
+      modal.hidden = true;
+      if (mode !== "lost") open.focus();
+      else close.blur();
+    }
+    close.addEventListener("click", hide);
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        hide();
+        return;
+      }
+      if (e.key === "Tab" && !e.shiftKey && document.activeElement === close) {
+        e.preventDefault();
+        (mode === "escape" ? outside : note).focus();
+      }
+      if (e.key === "Tab" && e.shiftKey && document.activeElement === note) {
+        e.preventDefault();
+        close.focus();
+      }
+    });
+    if (mode === "unreachable") outside.tabIndex = -1;
+  </script>
+</html>

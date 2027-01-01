@@ -1,0 +1,101 @@
+{
+  "journeys": [
+    {
+      "name": "Checkout — corrected",
+      "url": "../test/fixtures/shop.html?mode=good",
+      "steps": [
+        { "press": "Tab", "focus": "#open", "label": "Reach checkout" },
+        {
+          "press": "Enter",
+          "focus": "#note",
+          "within": "#modal",
+          "checkVisible": true,
+          "label": "Open and focus inside modal"
+        },
+        {
+          "press": "Tab",
+          "focus": "#close",
+          "within": "#modal",
+          "label": "Reach close"
+        },
+        {
+          "press": "Tab",
+          "focus": "#note",
+          "within": "#modal",
+          "label": "Cycle inside modal"
+        },
+        {
+          "press": "Shift+Tab",
+          "focus": "#close",
+          "within": "#modal",
+          "label": "Reverse cycle"
+        },
+        {
+          "press": "Escape",
+          "focus": "#open",
+          "outside": "#modal",
+          "label": "Close and restore original focus"
+        }
+      ]
+    },
+    {
+      "name": "Checkout — broken focus escape (expected FAIL)",
+      "url": "../test/fixtures/shop.html?mode=escape",
+      "steps": [
+        { "press": "Tab", "focus": "#open" },
+        { "press": "Enter", "focus": "#note", "within": "#modal" },
+        { "press": "Tab", "focus": "#close" },
+        { "press": "Tab", "within": "#modal", "label": "Focus must not escape" }
+      ]
+    },
+    {
+      "name": "Checkout — hidden target (expected FAIL)",
+      "url": "../test/fixtures/shop.html?mode=hidden",
+      "steps": [
+        { "press": "Tab", "focus": "#open" },
+        {
+          "press": "Enter",
+          "focus": "#note",
+          "checkVisible": true,
+          "label": "Focused input must be visible"
+        }
+      ]
+    },
+    {
+      "name": "Checkout — lost focus (expected FAIL)",
+      "url": "../test/fixtures/shop.html?mode=lost",
+      "steps": [
+        { "press": "Tab", "focus": "#open" },
+        { "press": "Enter", "focus": "#note" },
+        {
+          "press": "Escape",
+          "focus": "#open",
+          "expectNoFocusLoss": true,
+          "label": "Return to trigger"
+        }
+      ]
+    },
+    {
+      "name": "A11y Dialog — integration",
+      "url": "../test/fixtures/a11y.html",
+      "steps": [
+        { "press": "Tab", "focus": "#open" },
+        { "press": "Enter", "focus": "#note", "within": "#modal" },
+        { "press": "Tab", "focus": "#close", "within": "#modal" },
+        { "press": "Tab", "focus": "#note", "within": "#modal" },
+        { "press": "Escape", "focus": "#open", "outside": "#modal" }
+      ]
+    },
+    {
+      "name": "MicroModal — integration",
+      "url": "../test/fixtures/micro.html",
+      "steps": [
+        { "press": "Tab", "focus": "#open" },
+        { "press": "Enter", "focus": "#note", "within": "#modal" },
+        { "press": "Tab", "focus": "#close", "within": "#modal" },
+        { "press": "Tab", "focus": "#note", "within": "#modal" },
+        { "press": "Escape", "focus": "#open", "outside": "#modal" }
+      ]
+    }
+  ]
+}
