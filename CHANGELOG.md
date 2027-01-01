@@ -1,11 +1,17 @@
 # Changelog
 
+## 0.5.1
+
+- Document installation from the public npm registry in English and Russian.
+- Clarify quick start, browser setup, recorder and CI commands for installed users.
+- Keep the source publication guard; update only docs and version identifiers.
+
 ## 0.5.0
 
 - Add two reproducible application journeys with independent app state checks
   and deliberately incorrect expectations as controls.
 - Check the npm package file list in CI and include repository metadata,
-  security guidance and release notes. Registry publication remains disabled.
+  security guidance and release notes. The source guard prevents accidental publication; 0.5.0 was subsequently published to npm.
 
 ## 0.4.0
 

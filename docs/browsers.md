@@ -1,14 +1,15 @@
 # Browser and timing guide
 
-Use Node 20 or newer and the lockfile (Playwright 1.66.1). From source run
+Use Node 20 or newer (FocusJourney 0.5.x uses Playwright 1.66.1).
+From a consumer project run
 
 ```sh
-npm ci
+npm install focusjourney
 npx playwright install chromium firefox webkit
-node src/cli.js init
-node src/cli.js focusjourney/journeys.json --browser chromium --out reports/chromium
-node src/cli.js focusjourney/journeys.json --browser firefox --out reports/firefox
-node src/cli.js focusjourney/journeys.json --browser webkit --out reports/webkit
+npx --no-install focusjourney init
+npx --no-install focusjourney focusjourney/journeys.json --browser chromium --out reports/chromium
+npx --no-install focusjourney focusjourney/journeys.json --browser firefox --out reports/firefox
+npx --no-install focusjourney focusjourney/journeys.json --browser webkit --out reports/webkit
 ```
 
 Chromium remains the default. CHROME and --executable-path apply to Chromium.

@@ -18,14 +18,15 @@ Save this standalone fixture as `sample.html` in a new local directory.
 </html>
 ```
 
-From the project root, with the fixture there, run
+From a Node project root, with the fixture there, run
 
 ```sh
-node src/cli.js record sample.html --out draft.json
+npm install focusjourney
+npx playwright install chromium --only-shell
+npx --no-install focusjourney record sample.html --out draft.json
 ```
 
-If using the locally installed package, use
-`npx --no-install focusjourney record sample.html --out draft.json`.
+From the source checkout, use `node src/cli.js record sample.html --out draft.json` instead.
 
 1. Review the fixture. Type `TRUST` only for a local, standalone test file
    with synthetic data and no secrets. The recorder never needs credentials.
@@ -39,7 +40,7 @@ If using the locally installed package, use
 5. Edit the JSON. Verify all assertions, change the journey name and add
    `"url": "./sample.html",` immediately before the journey's `"steps"`
    property. Until you add a URL the CLI rejects the draft.
-6. Run `node src/cli.js draft.json` from the source root. Replay uses the
+6. Run `npx --no-install focusjourney draft.json` from the project root. Replay uses the
    normal CLI policy. Review the file again before running any replay.
 
 ## Scope

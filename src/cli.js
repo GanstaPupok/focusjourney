@@ -10,7 +10,7 @@ const help = () =>
   console.log(
     "Usage: focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
   );
-if (args.length === 1 && args[0] === "--version") console.log("0.5.0");
+if (args.length === 1 && args[0] === "--version") console.log("0.5.1");
 else if (!args.length || args[0] === "--help") {
   help();
   process.exitCode = args.length ? 0 : 2;

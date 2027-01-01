@@ -1,6 +1,6 @@
 {
   "name": "focusjourney",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Explicit keyboard journey regression checks for Playwright",
   "type": "module",
   "exports": {

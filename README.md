@@ -1,19 +1,32 @@
-# FocusJourney 0.5.0 · release candidate
+# FocusJourney 0.5.1 · early public release
 
-[Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
+[npm package](https://www.npmjs.com/package/focusjourney) · [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
 
 FocusJourney is a small Playwright helper and CLI for testing explicit keyboard-only workflows: move focus with Tab, enter a menu or dialog, stay in the correct container, close it, and verify focus returns. It produces an offline JSON and HTML report with specific failed assertions. It complements axe, manual screen-reader testing and the accessibility scanner ecosystem. It is not a WCAG compliance scanner.
+
+## Install from npm
+
+Requires Node.js 20+. In a new or existing Node project, run:
+
+```sh
+npm install focusjourney
+npx playwright install chromium --only-shell
+npx --no-install focusjourney --version
+```
+
+For a test-only dependency, use `npm install --save-dev focusjourney`.
+No repository clone is needed.
 
 ## Start with a dialog, menu and form
 
 [Five-minute setup and integration guide](docs/start.md) covers Playwright
-Test, GitHub Actions and editing a test. With dependencies and Chromium
+Test, GitHub Actions and editing a test. With the package and Chromium
 installed, run
 
 ```sh
-node src/cli.js init
-node src/cli.js validate focusjourney/journeys.json
-node src/cli.js focusjourney/journeys.json
+npx --no-install focusjourney init
+npx --no-install focusjourney validate focusjourney/journeys.json
+npx --no-install focusjourney focusjourney/journeys.json
 ```
 
 Open `focusjourney-report/report.html`. Use a new directory for each init.
@@ -27,11 +40,11 @@ See [browser setup, async timing and test matrix](docs/browsers.md).
 
 ## Guided recording
 
-After init, try `node src/cli.js record focusjourney/dialog.html --out focusjourney/draft.json`.
+After init, try `npx --no-install focusjourney record focusjourney/dialog.html --out focusjourney/draft.json`.
 Follow [the recording guide](docs/record.md). Approve only `open close` for this
 example. Enter Tab, Enter, Escape and review on separate lines. Check the
 preview before SAVE. Add `"url": "./dialog.html",` to the journey only after
-reviewing every assertion. Replay with `node src/cli.js focusjourney/draft.json`.
+reviewing every assertion. Replay with `npx --no-install focusjourney focusjourney/draft.json`.
 
 Commands come from a terminal menu. There is no system keyboard listener.
 Recording requires a trusted, synthetic standalone page and uses an offline
@@ -54,11 +67,13 @@ If using a separately installed Chromium, set `CHROME` to its executable path be
 
 ## Integrate with Playwright
 
-Run `npm pack` in the source root, then install the resulting tarball in a local
-ESM project with `npm install ./focusjourney-0.5.0.tgz` after copying it there.
-Use `npx --no-install focusjourney --help` in that project. The tarball contains
-the runtime and docs. Examples and tests require the source checkout. The
-package is marked private to prevent accidental npm publication.
+Install `focusjourney` from npm in your ESM project. Use
+`npx --no-install focusjourney --help` to inspect the CLI.
+The package includes the runtime, starter templates and documentation.
+Repository-only examples, tests and validation scripts require the source
+checkout. To test a local build instead, run `npm pack` from source and install
+the resulting tarball. The source manifest retains a private guard; the
+reviewed registry artifact is deliberately published without it.
 
 Given a Playwright Page named `page` already on your test fixture, use
 
@@ -84,7 +99,7 @@ The caller controls page navigation, network policy and setup. Use synthetic dat
 ## CLI
 
 ```sh
-node src/cli.js examples/journeys.json --out demo-output
+npx --no-install focusjourney focusjourney/journeys.json --out demo-output
 ```
 
 Configuration: `{"journeys":[{"name":"example","url":"./fixture.html","steps":[{"press":"Tab","focus":"#button"}]}]}`.
@@ -115,7 +130,7 @@ Steps may combine checks; `reachable` cannot be combined with `press`. Checks us
 - Visibility check is a heuristic for hidden/offscreen focus, not a measurement of outline visibility or contrast.
 - Local checks cover Chromium, Firefox and WebKit on Linux. Screen readers and physical devices need separate testing.
 - No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
-- This is an early public release candidate. The npm package is not published.
+- This is an early public release. The API may change before 1.0; see the changelog.
 
 ## Reproduce application checks
 

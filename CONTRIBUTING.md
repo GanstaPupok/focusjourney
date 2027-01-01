@@ -14,7 +14,8 @@ downloaded source trees and dependencies. See SECURITY.md for sensitive issues.
 
 ## Package readiness
 
-Keep private enabled until a separate release decision. Run
+Keep the source manifest private to prevent accidental registry publication.
+The release maintainer removes the guard only in a verified release artifact. Run
 `npm run check:pack` to compare the npm dry run with the reviewed file list.
 Keep src/cli.js executable in Git. Build with `npm pack` outside any tracked
 release files, then install the local tgz in an empty ESM project.

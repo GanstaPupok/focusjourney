@@ -1,15 +1,15 @@
 # First run and integration
 
-From a checkout with Node 20+ run these commands in order. Browser download
+With Node 20+ in a Node project, run these commands in order. Browser download
 time varies. If CHROME points to an installed compatible Chromium, skip
 the browser installation step.
 
 ```sh
-npm ci
+npm install focusjourney
 npx playwright install chromium --only-shell
-node src/cli.js init
-node src/cli.js validate focusjourney/journeys.json
-node src/cli.js focusjourney/journeys.json
+npx --no-install focusjourney init
+npx --no-install focusjourney validate focusjourney/journeys.json
+npx --no-install focusjourney focusjourney/journeys.json
 ```
 
 Open focusjourney-report/report.html. All three local examples should pass.
@@ -34,7 +34,7 @@ are not complete widget implementations.
 
 ## Existing Playwright Test suite
 
-Install the local tarball following README.md and copy the starter directory
+Install `focusjourney` from npm as above and copy the starter directory
 to the project root. The following ESM spec works with Playwright Test. Use
 your existing page setup instead of goto when your application needs it.
 
@@ -56,8 +56,8 @@ for (const journey of journeys) {
 
 ## GitHub Actions
 
-In a consumer project commit the local dependency and lockfile, or otherwise
-ensure the tarball is available to CI. Commit the reviewed test fixtures.
+In a consumer project commit the dependency manifest and lockfile.
+Commit the reviewed test fixtures.
 Add these steps after checkout and setup-node. Only retain reports with
 synthetic labels and safe metadata. No upload is required.
 

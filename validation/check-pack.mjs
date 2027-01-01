@@ -8,7 +8,7 @@ const manifest = JSON.parse(
 assert.equal(
   manifest.private,
   true,
-  "This pre-release must stay private on npm",
+  "The source checkout must retain the private publication guard",
 );
 assert.equal(manifest.license, "MIT");
 const [pkg] = JSON.parse(

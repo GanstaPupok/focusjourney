@@ -1,4 +1,22 @@
-# FocusJourney 0.5.0 · Краткая инструкция
+# FocusJourney 0.5.1 · Краткая инструкция
+
+## Установка из npm
+
+С Node.js 20+ в папке Node-проекта выполните:
+
+```sh
+npm install focusjourney
+npx playwright install chromium --only-shell
+npx --no-install focusjourney --version
+npx --no-install focusjourney init
+npx --no-install focusjourney validate focusjourney/journeys.json
+npx --no-install focusjourney focusjourney/journeys.json
+```
+
+Откройте `focusjourney-report/report.html`. Для зависимости разработки можно
+использовать `npm install --save-dev focusjourney`. [Страница npm](https://www.npmjs.com/package/focusjourney).
+
+## Запуск тестов из исходников
 
 Из корня распакованных исходников с Node.js 20+ выполните
 
@@ -29,18 +47,18 @@ npm run demo
 PASS относится лишь к заданным шагам. Для проверки доступности нужны также
 ручные проверки. См. [методику](QA.md) и [меры предосторожности](../SECURITY.md).
 
-После установки запустите `node src/cli.js init` из корня проекта.
+После установки пакета запустите `npx --no-install focusjourney init` в новом каталоге проекта.
 Команда создаёт новую папку focusjourney с диалогом, меню, формой и схемой.
-Проверьте файл командой `node src/cli.js validate focusjourney/journeys.json`.
+Проверьте файл командой `npx --no-install focusjourney validate focusjourney/journeys.json`.
 Затем уберите слово validate и повторите запуск. Откройте
 focusjourney-report/report.html. [Подключение к Playwright и CI](start.md).
 
 Для записи после init выполните
-`node src/cli.js record focusjourney/dialog.html --out focusjourney/draft.json`.
+`npx --no-install focusjourney record focusjourney/dialog.html --out focusjourney/draft.json`.
 Проверьте тестовую страницу, подтвердите TRUST, укажите open close и вводите
 Tab, Enter, Escape, review по одной команде в строке. После проверки шагов
 введите SAVE. Добавьте в сценарий поле `"url": "./dialog.html"` вручную
-и запустите `node src/cli.js focusjourney/draft.json`.
+и запустите `npx --no-install focusjourney focusjourney/draft.json`.
 Используйте только учебные страницы без личных данных. [Ограничения](record.md).
 
 Для других движков выполните `npx playwright install firefox webkit` и
