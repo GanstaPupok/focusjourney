@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Add Firefox and WebKit execution, report engine metadata and CI jobs.
+- Check for a stable match over 100 ms on ordinary assertions with at least
+  250 ms available. Set stableMs to 0 for the previous first-match behavior.
+- Explain body, root and missing focus. Stop on unsupported embedded focus
+  even when continueOnFailure is enabled.
+
 ## 0.3.0
 
 - Add guided Chromium recording for standalone synthetic HTML using approved

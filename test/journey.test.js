@@ -1,12 +1,15 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
+const engine = { chromium, firefox, webkit }[
+  process.env.FJ_BROWSER ?? "chromium"
+];
 import { readFile } from "node:fs/promises";
 import { validateJourney, runJourney, renderReport } from "../src/index.js";
 let browser;
 before(async () => {
-  browser = await chromium.launch({
-    executablePath: process.env.CHROME,
+  browser = await engine.launch({
+    executablePath: engine === chromium ? process.env.CHROME : undefined,
     headless: true,
   });
 });
@@ -216,5 +219,69 @@ test("reject ignored budget and ambiguous reachable timeout", () => {
     { reachable: "button", timeoutMs: 10 },
   ]) {
     assert.throws(() => validateJourney({ name: "invalid", steps: [step] }));
+  }
+});
+test("a delayed blur cannot pass the default stability window", async (t) => {
+  const p = await browser.newPage();
+  t.after(() => p.close());
+  await p.setContent(
+    '<button id="a" onclick="setTimeout(()=>this.blur(),70)">one</button>',
+  );
+  await p.focus("#a");
+  const r = await runJourney(p, {
+    name: "blur",
+    steps: [{ press: "Enter", focus: "#a" }],
+  });
+  assert.equal(r.status, "FAIL");
+  assert.ok(
+    r.steps[0].findings.some(
+      (f) => f.code === "FOCUS_LOST" && f.message.includes("body"),
+    ),
+  );
+});
+test("wait for an animated target and delayed focus", async (t) => {
+  const p = await browser.newPage();
+  t.after(() => p.close());
+  await p.setContent(`<button onclick="setTimeout(()=>{field.focus();field.style.opacity=1},80)">go</button>
+ <input id="field" style="opacity:0;transition:opacity 80ms">`);
+  await p.focus("button");
+  const r = await runJourney(p, {
+    name: "transition",
+    steps: [
+      {
+        press: "Enter",
+        focus: "#field",
+        checkVisible: true,
+        stableMs: 120,
+        timeoutMs: 1500,
+      },
+    ],
+  });
+  assert.equal(r.status, "PASS");
+  assert.ok(r.steps[0].ms >= 120);
+});
+test("REVIEW stops before another action enters an unsupported frame", async (t) => {
+  const p = await browser.newPage();
+  t.after(() => p.close());
+  await p.setContent('<iframe srcdoc="<button>go</button>"></iframe>');
+  await p.locator("iframe").contentFrame().locator("button").focus();
+  const r = await runJourney(
+    p,
+    { name: "frame", steps: [{ expectNoFocusLoss: true }, { press: "Enter" }] },
+    { continueOnFailure: true },
+  );
+  assert.equal(r.status, "REVIEW");
+  assert.equal(r.notRun, 1);
+});
+test("reject invalid stability windows", () => {
+  for (const s of [
+    { focus: "body", stableMs: -1 },
+    { focus: "body", stableMs: 501 },
+    { reachable: "input", stableMs: 1 },
+  ]) {
+    assert.throws(
+      () => validateJourney({ name: "bad", steps: [s] }),
+      /stableMs/,
+    );
   }
 });

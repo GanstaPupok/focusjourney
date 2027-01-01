@@ -31,7 +31,7 @@ async function config(t) {
   };
 }
 test("CLI version and help", async () => {
-  assert.equal((await invoke("--version")).stdout.trim(), "0.3.0");
+  assert.equal((await invoke("--version")).stdout.trim(), "0.4.0");
   assert.match((await invoke("--help")).stdout, /Usage/);
   assert.equal((await invoke()).code, 2);
 });
@@ -127,4 +127,24 @@ test("init is non-destructive, validate diagnoses the step, all three examples r
   const broken = await invoke("validate", file);
   assert.equal(broken.code, 2);
   assert.doesNotMatch(broken.stderr, /REDACTED_FIXTURE/);
+});
+test("browser option rejects unsupported engines and non-Chromium executable overrides", async (t) => {
+  const run = await config(t);
+  assert.match(
+    (await run("fixture.html", undefined, "--browser", "other")).stderr,
+    /Invalid argument/,
+  );
+  assert.match(
+    (
+      await run(
+        "fixture.html",
+        undefined,
+        "--browser",
+        "webkit",
+        "--executable-path",
+        "ignored",
+      )
+    ).stderr,
+    /Chromium only/,
+  );
 });

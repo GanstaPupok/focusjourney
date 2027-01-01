@@ -13,6 +13,7 @@ const permitted = new Set([
   "maxTabs",
   "allowBody",
   "timeoutMs",
+  "stableMs",
   "checkVisible",
   "expectNoFocusLoss",
 ]);
@@ -70,6 +71,16 @@ export function validateJourney(journey) {
           s.timeoutMs > 10000)
       )
         throw Error("timeoutMs must be 0–10000");
+      if (
+        s.stableMs !== undefined &&
+        (s.reachable ||
+          !Number.isInteger(s.stableMs) ||
+          s.stableMs < 0 ||
+          s.stableMs > (s.timeoutMs ?? 500))
+      )
+        throw Error(
+          "stableMs needs 0–timeoutMs and cannot be used with reachable",
+        );
       if (s.label !== undefined && typeof s.label !== "string")
         throw Error("label must be text");
       for (const k of ["allowBody", "checkVisible", "expectNoFocusLoss"])
@@ -86,10 +97,10 @@ async function inspect(page, step) {
     ({ focus, within, outside, reachable, allowBody }) => {
       let a = document.activeElement;
       while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
-      if (a?.tagName === "IFRAME")
+      if (["IFRAME", "FRAME", "OBJECT", "EMBED"].includes(a?.tagName))
         return {
           frame: true,
-          tag: "iframe",
+          tag: a.tagName.toLowerCase(),
           role: null,
           lost: false,
           hidden: false,
@@ -175,7 +186,7 @@ function findingsFor(meta, step) {
       {
         code: "FRAME_UNSUPPORTED",
         message:
-          "Focus entered an iframe; this version only evaluates the main frame and open shadow roots.",
+          "Focus entered an embedded document or object; this version only evaluates the main frame and open shadow roots.",
         severity: "warning",
       },
     ];
@@ -208,7 +219,14 @@ function findingsFor(meta, step) {
       step.expectNoFocusLoss) &&
     meta.lost
   )
-    fail("FOCUS_LOST", "Focus is on the page body or missing.");
+    fail(
+      "FOCUS_LOST",
+      meta.tag === "body"
+        ? "Focus is on the page body."
+        : meta.tag === "html"
+          ? "Focus is on the document root."
+          : "No active element was found.",
+    );
   if (step.checkVisible && (meta.hidden || meta.offscreen))
     fail(
       "FOCUS_NOT_VISIBLE",
@@ -217,20 +235,39 @@ function findingsFor(meta, step) {
   return issues;
 }
 async function settled(page, step) {
-  const end = Date.now() + (step.timeoutMs ?? 500);
-  let meta, findings;
-  do {
-    meta = await inspect(page, step);
-    findings = findingsFor(meta, step);
-    if (
-      !findings.some((x) => x.severity === "error") ||
-      findings.some((x) => x.code === "INVALID_SELECTOR")
-    )
-      break;
-    if (Date.now() >= end) break;
-    await wait(25);
-  } while (true);
-  return { meta, findings };
+  const budget = step.timeoutMs ?? 500;
+  const end = performance.now() + budget;
+  const asserted =
+    step.focus ||
+    step.within ||
+    step.outside ||
+    step.expectNoFocusLoss ||
+    step.checkVisible;
+  const windowMs = step.stableMs ?? (asserted && budget >= 250 ? 100 : 0);
+  let since;
+  for (;;) {
+    const meta = await inspect(page, step);
+    const findings = findingsFor(meta, step);
+    if (meta.frame || findings.some((f) => f.code === "INVALID_SELECTOR"))
+      return { meta, findings };
+    const now = performance.now();
+    if (findings.length) since = undefined;
+    else {
+      since ??= now;
+      if (now - since >= windowMs) return { meta, findings };
+    }
+    if (now >= end) {
+      if (!findings.length)
+        findings.push({
+          severity: "error",
+          code: "FOCUS_UNSTABLE",
+          message:
+            "The expectation matched too late to confirm its stability. Check transition timing or increase timeoutMs.",
+        });
+      return { meta, findings };
+    }
+    await wait(Math.min(25, end - now));
+  }
 }
 export async function runJourney(
   page,
@@ -297,7 +334,7 @@ export async function runJourney(
       ...(tabs === undefined ? {} : { tabs }),
       ms: Date.now() - t,
     });
-    if (status === "FAIL" && !continueOnFailure) break;
+    if (status === "REVIEW" || (status === "FAIL" && !continueOnFailure)) break;
   }
   return {
     schemaVersion: 1,
@@ -331,7 +368,7 @@ export function renderReport(results) {
   );
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusJourney report</title><style>
 *{box-sizing:border-box}body{overflow-wrap:anywhere;font-family:system-ui,sans-serif;background:#f4f6fb;color:#17233c;margin:0;padding:24px}main{max-width:1020px;margin:auto}h1{font-size:clamp(24px,5vw,36px);margin:0}p{line-height:1.55}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.card,section{background:white;border:1px solid #dfe5ef;border-radius:12px;padding:18px}.card{flex:1;min-width:110px}.count{font-size:34px;font-weight:800}.PASS{color:#176846}.FAIL{color:#a2263b}.REVIEW{color:#855200}section{margin:12px 0}h2{font-size:18px;margin:0 0 8px}li{margin:8px 0;padding:8px 0;border-bottom:1px solid #dfe5ef}small{color:#4d5e75}ol{padding-left:22px}.badge{display:inline-block;font-size:12px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:3px 6px;margin-right:8px}</style>
-<main><p><strong>FOCUSJOURNEY / 0.3.0</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
+<main><p><strong>FOCUSJOURNEY / 0.4.0</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
     counts,
   )
     .map(
@@ -340,5 +377,5 @@ export function renderReport(results) {
     )
     .join("")}</div>
 <nav aria-label="Needs attention">${results.map((r, i) => (r.status === "PASS" ? "" : `<p><a href="#journey-${i}">${escape(r.status)} · ${escape(r.name)}</a></p>`)).join("")}</nav>
-${results.map((r, i) => `<section id="journey-${i}"><h2><span class="badge ${escape(r.status)}">${escape(r.status)}</span>${escape(r.name)}</h2><small>${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small><ol>${r.steps.map((s) => `<li><strong class="${escape(s.status)}">${escape(s.status)}</strong> · ${escape(s.label)} <small>(${escape(s.action)})</small>${s.actual ? `<small> · ${s.actual.lost ? "focus lost" : escape(s.actual.tag)}${s.actual.hidden ? " · hidden" : ""}${s.actual.offscreen ? " · outside viewport" : ""}</small>` : ""}${s.findings.map((f) => `<p><b>${escape(f.code)}</b>: ${escape(f.message)}</p>`).join("")}</li>`).join("")}</ol></section>`).join("")}<p><small>By design, no form values, URLs, page text, network bodies, cookies or screenshots are recorded. Scenario labels are user-supplied; review before sharing.</small></p></main></html>`;
+${results.map((r, i) => `<section id="journey-${i}"><h2><span class="badge ${escape(r.status)}">${escape(r.status)}</span>${escape(r.name)}</h2><small>${r.browser ? escape(r.browser) + " · " : ""}${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small><ol>${r.steps.map((s) => `<li><strong class="${escape(s.status)}">${escape(s.status)}</strong> · ${escape(s.label)} <small>(${escape(s.action)})</small>${s.actual ? `<small> · ${s.actual.lost ? "focus lost" : escape(s.actual.tag)}${s.actual.hidden ? " · hidden" : ""}${s.actual.offscreen ? " · outside viewport" : ""}</small>` : ""}${s.findings.map((f) => `<p><b>${escape(f.code)}</b>: ${escape(f.message)}</p>`).join("")}</li>`).join("")}</ol></section>`).join("")}<p><small>By design, no form values, URLs, page text, network bodies, cookies or screenshots are recorded. Scenario labels are user-supplied; review before sharing.</small></p></main></html>`;
 }

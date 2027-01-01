@@ -7,7 +7,7 @@ report.html into the output directory and replaces existing reports. Use a
 fresh directory that you control. Treat logs and reports as sensitive.
 
 Local mode rejects remote starting URLs and hosted file URLs, filters routed
-requests, blocks service workers and closes WebSockets. A Chromium proxy
+requests, blocks service workers and closes WebSockets. A browser proxy
 setting directs non-loopback HTTP traffic to loopback port 1 as a fallback
 for redirects. This assumes nothing is listening there. These measures do
 not guarantee isolation. For strict offline runs enforce egress restrictions

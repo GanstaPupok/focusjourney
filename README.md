@@ -1,4 +1,4 @@
-# FocusJourney 0.3.0 · release candidate
+# FocusJourney 0.4.0 · release candidate
 
 [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
 
@@ -18,6 +18,12 @@ node src/cli.js focusjourney/journeys.json
 
 Open `focusjourney-report/report.html`. Use a new directory for each init.
 The original `focusjourney CONFIG` CLI still works.
+
+## Cross-browser runs
+
+Pass `--browser firefox` or `--browser webkit` after the configuration file
+to run the same journey on another Playwright engine. Chromium is the default.
+See [browser setup, async timing and test matrix](docs/browsers.md).
 
 ## Guided recording
 
@@ -49,7 +55,7 @@ If using a separately installed Chromium, set `CHROME` to its executable path be
 ## Integrate with Playwright
 
 Run `npm pack` in the source root, then install the resulting tarball in a local
-ESM project with `npm install ./focusjourney-0.3.0.tgz` after copying it there.
+ESM project with `npm install ./focusjourney-0.4.0.tgz` after copying it there.
 Use `npx --no-install focusjourney --help` in that project. The tarball contains
 the runtime and docs. Examples and tests require the source checkout. The
 package is marked private to prevent accidental npm publication.
@@ -92,11 +98,11 @@ URL paths resolve relative to the config. Local files and HTTP(S) on localhost, 
 | `reachable` | Tab at most `maxTabs` times to reach a control, default 30, max 100 |
 | `expectNoFocusLoss` | Reject missing focus or focus on body/document root |
 | `checkVisible` | Flag hidden, off-screen or zero-sized focused elements; not a focus-ring contrast test |
+| `stableMs` | Require matching samples over a window. Default 100 ms for assertion budgets of at least 250 ms, otherwise 0. Incompatible with reachable. |
 | `timeoutMs` | Wait for an expected state (default 500ms, bounded to 10 seconds, incompatible with reachable) |
 
 Use 1–100 journeys of 1–250 steps. A step may include a string `label`.
-A press alone sends input with no focus expectation. Assertions sample the
-first matching state and may miss later focus changes. Tab search includes
+A press alone sends input with no focus expectation. Assertions poll for a stable match and may miss changes between samples or after the window. Tab search includes
 the current element and samples about 20 ms after each Tab. Use `maxTabs`
 only with `reachable`. An outside assertion can pass for an absent container.
 Combine it with an explicit destination to verify restoration.
@@ -107,7 +113,7 @@ Steps may combine checks; `reachable` cannot be combined with `press`. Checks us
 
 - Explicit behavioral assertions; no general accessibility score, manual accessibility certification, screen-reader emulation or complete WCAG coverage.
 - Visibility check is a heuristic for hidden/offscreen focus, not a measurement of outline visibility or contrast.
-- Tests currently verified on Chromium only. Cross-browser and actual assistive technology testing are a future, separate step.
+- Local checks cover Chromium, Firefox and WebKit on Linux. Screen readers and physical devices need separate testing.
 - No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
 - This is an early public release candidate. The npm package is not published.
 
@@ -123,7 +129,7 @@ Run both where appropriate. See [the four-state experiment](docs/QA.md).
 
 Closed shadow internals, cross-root CSS combinators, occlusion, focus-ring
 contrast and transient states are outside the checks. REVIEW means the
-runner encountered an iframe. CLI navigation errors return 2. Invalid CSS
+runner encountered an iframe or embedded object and stopped. CLI navigation errors return 2. Invalid CSS
 detected during a step produces a finding and exit 1.
 
 MIT licensed. See [contribution guidance](CONTRIBUTING.md).

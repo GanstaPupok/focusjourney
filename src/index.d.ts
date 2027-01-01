@@ -9,6 +9,7 @@ export interface Step {
   maxTabs?: number;
   allowBody?: boolean;
   timeoutMs?: number;
+  stableMs?: number;
   checkVisible?: boolean;
   expectNoFocusLoss?: boolean;
 }
@@ -40,6 +41,7 @@ export interface StepResult {
 }
 export interface JourneyResult {
   schemaVersion: 1;
+  browser?: "chromium" | "firefox" | "webkit";
   name: string;
   status: Status;
   steps: StepResult[];

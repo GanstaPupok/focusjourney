@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { record } from "./record.js";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { init, prepare, local } from "./config.js";
@@ -8,9 +8,9 @@ import { runJourney, renderReport } from "./index.js";
 const args = process.argv.slice(2);
 const help = () =>
   console.log(
-    "Usage: focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
+    "Usage: focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
   );
-if (args.length === 1 && args[0] === "--version") console.log("0.3.0");
+if (args.length === 1 && args[0] === "--version") console.log("0.4.0");
 else if (!args.length || args[0] === "--help") {
   help();
   process.exitCode = args.length ? 0 : 2;
@@ -28,7 +28,8 @@ else if (!args.length || args[0] === "--help") {
         throw Error("Expected config path");
       const path = resolve(args.shift());
       let out = "focusjourney-report",
-        executablePath = process.env.CHROME,
+        engine = "chromium",
+        executablePath,
         allowRemote = false;
       while (args.length) {
         const arg = args.shift();
@@ -46,6 +47,11 @@ else if (!args.length || args[0] === "--help") {
           args[0].trim()
         )
           executablePath = args.shift();
+        else if (
+          arg === "--browser" &&
+          ["chromium", "firefox", "webkit"].includes(args[0])
+        )
+          engine = args.shift();
         else if (arg === "--allow-remote") allowRemote = true;
         else throw Error("Invalid argument: " + arg);
       }
@@ -57,10 +63,13 @@ else if (!args.length || args[0] === "--help") {
             " journeys). CSS and page behavior require a browser run.",
         );
       else {
-        const browser = await chromium.launch({
+        if (engine !== "chromium" && executablePath)
+          throw Error("--executable-path supports Chromium only");
+        if (engine === "chromium") executablePath ??= process.env.CHROME;
+        const browser = await { chromium, firefox, webkit }[engine].launch({
           executablePath,
           headless: true,
-          // Chromium may follow redirects without another Playwright route callback.
+          // Browsers may follow redirects without another Playwright route callback.
           // Send non-loopback traffic to a closed proxy as a second guard.
           ...(!allowRemote && {
             proxy: {
@@ -96,6 +105,7 @@ else if (!args.length || args[0] === "--help") {
               const result = await runJourney(page, j);
               if (!allowRemote && !local(new URL(page.url())))
                 throw Error("Unexpected non-local navigation");
+              result.browser = engine;
               results.push(result);
               console.log(result.status + " " + JSON.stringify(result.name));
               for (const step of result.steps)

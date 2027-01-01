@@ -80,28 +80,45 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 100
+                },
+                "stableMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
                 }
               },
               "required": [],
               "additionalProperties": false,
               "anyOf": [
                 {
-                  "required": ["press"]
+                  "required": [
+                    "press"
+                  ]
                 },
                 {
-                  "required": ["focus"]
+                  "required": [
+                    "focus"
+                  ]
                 },
                 {
-                  "required": ["within"]
+                  "required": [
+                    "within"
+                  ]
                 },
                 {
-                  "required": ["outside"]
+                  "required": [
+                    "outside"
+                  ]
                 },
                 {
-                  "required": ["reachable"]
+                  "required": [
+                    "reachable"
+                  ]
                 },
                 {
-                  "required": ["checkVisible"],
+                  "required": [
+                    "checkVisible"
+                  ],
                   "properties": {
                     "checkVisible": {
                       "const": true
@@ -109,7 +126,9 @@
                   }
                 },
                 {
-                  "required": ["expectNoFocusLoss"],
+                  "required": [
+                    "expectNoFocusLoss"
+                  ],
                   "properties": {
                     "expectNoFocusLoss": {
                       "const": true
@@ -118,27 +137,47 @@
                 }
               ],
               "dependencies": {
-                "maxTabs": ["reachable"]
+                "maxTabs": [
+                  "reachable"
+                ]
               },
               "not": {
                 "anyOf": [
                   {
-                    "required": ["reachable", "press"]
+                    "required": [
+                      "reachable",
+                      "press"
+                    ]
                   },
                   {
-                    "required": ["reachable", "timeoutMs"]
+                    "required": [
+                      "reachable",
+                      "timeoutMs"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "reachable",
+                      "stableMs"
+                    ]
                   }
                 ]
               }
             }
           }
         },
-        "required": ["name", "url", "steps"],
+        "required": [
+          "name",
+          "url",
+          "steps"
+        ],
         "additionalProperties": false
       }
     }
   },
-  "required": ["journeys"],
+  "required": [
+    "journeys"
+  ],
   "additionalProperties": false,
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
