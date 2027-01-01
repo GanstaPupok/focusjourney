@@ -82,7 +82,7 @@ Steps may combine checks; `reachable` cannot be combined with `press`. Checks us
 - Visibility check is a heuristic for hidden/offscreen focus, not a measurement of outline visibility or contrast.
 - Tests currently verified on Chromium only. Cross-browser and actual assistive technology testing are a future, separate step.
 - No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
-- This is a private candidate; the npm name and public repo name have not been reserved.
+- This is an early public release candidate. The npm package is not published.
 
 ## Choosing a tool
 
