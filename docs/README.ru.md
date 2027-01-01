@@ -1,20 +1,41 @@
-# FocusJourney 0.5.1 · Краткая инструкция
+# FocusJourney 0.6.0 · Первый запуск
 
-## Установка из npm
-
-С Node.js 20+ в папке Node-проекта выполните:
+Проверьте, куда возвращается фокус после закрытия диалога. Нужны Node.js
+20+ и FocusJourney версии 0.6.0 или новее. В пустой папке сначала выполните
+`npm init -y`. Из корня проекта запустите
 
 ```sh
-npm install focusjourney
+npm install --save-dev focusjourney
 npx playwright install chromium --only-shell
-npx --no-install focusjourney --version
 npx --no-install focusjourney init
-npx --no-install focusjourney validate focusjourney/journeys.json
 npx --no-install focusjourney focusjourney/journeys.json
 ```
 
-Откройте `focusjourney-report/report.html`. Для зависимости разработки можно
-использовать `npm install --save-dev focusjourney`. [Страница npm](https://www.npmjs.com/package/focusjourney).
+В локальном файле `focusjourney-report/report.html` должны быть три PASS
+для диалога, меню и формы. Код завершения 0. В папке focusjourney можно
+менять страницы и проверки. Если папка уже есть, используйте прежние файлы
+или задайте новое имя командой `init new-folder`. Проверка без запуска браузера
+выполняется командой `npx --no-install focusjourney validate focusjourney/journeys.json`.
+
+## Как выглядит потеря фокуса
+
+```sh
+npx --no-install focusjourney demo
+```
+
+Это самостоятельный пример, ему не нужен init. **Код 1 здесь ожидаем.**
+Откройте `focusjourney-demo/report.html`. В обоих сценариях Tab переводит
+фокус на кнопку, Enter открывает диалог, Escape закрывает его. В первом
+сценарии фокус возвращается на кнопку. Во втором мы намеренно вызываем
+`blur()`. Фокус оказывается на body. На шаге 3 должны быть FOCUS_MISMATCH
+и FOCUS_LOST. Это контроль на нашей учебной странице.
+
+![Отчёт Chromium с успешным и контрольным сценариями](../media/report.png)
+
+Для CI используйте успешный пример или собственные проверенные сценарии.
+[Готовый тест Playwright и workflow GitHub Actions](start.md).
+Обычный запуск сохраняет только HTML и JSON. Используйте `--out DIR`,
+чтобы сохранить разные запуски отдельно. При повторе файлы отчёта заменяются.
 
 ## Запуск тестов из исходников
 
@@ -46,12 +67,6 @@ npm run demo
 Локальный режим не изолирует компьютер. Enter может отправить форму.
 PASS относится лишь к заданным шагам. Для проверки доступности нужны также
 ручные проверки. См. [методику](QA.md) и [меры предосторожности](../SECURITY.md).
-
-После установки пакета запустите `npx --no-install focusjourney init` в новом каталоге проекта.
-Команда создаёт новую папку focusjourney с диалогом, меню, формой и схемой.
-Проверьте файл командой `npx --no-install focusjourney validate focusjourney/journeys.json`.
-Затем уберите слово validate и повторите запуск. Откройте
-focusjourney-report/report.html. [Подключение к Playwright и CI](start.md).
 
 Для записи после init выполните
 `npx --no-install focusjourney record focusjourney/dialog.html --out focusjourney/draft.json`.

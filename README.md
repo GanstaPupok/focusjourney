@@ -1,36 +1,59 @@
-# FocusJourney 0.5.1 · early public release
+# FocusJourney 0.6.0
 
-[npm package](https://www.npmjs.com/package/focusjourney) · [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
+**Does focus return to the right button after Escape?** FocusJourney runs
+keyboard journeys in Playwright and shows which key moved focus away from
+its expected destination. Start with local examples, then use the same
+checks in your own tests.
 
-FocusJourney is a small Playwright helper and CLI for testing explicit keyboard-only workflows: move focus with Tab, enter a menu or dialog, stay in the correct container, close it, and verify focus returns. It produces an offline JSON and HTML report with specific failed assertions. It complements axe, manual screen-reader testing and the accessibility scanner ecosystem. It is not a WCAG compliance scanner.
+[npm](https://www.npmjs.com/package/focusjourney) · [По-русски](docs/README.ru.md) · [Playwright Test and CI](docs/start.md) · [Security](SECURITY.md)
 
-## Install from npm
+## First run from npm
 
-Requires Node.js 20+. In a new or existing Node project, run:
+Use Node.js 20+ in a project with a package.json. In an empty folder start
+with `npm init -y`. The commands below require FocusJourney 0.6.0 or newer.
 
 ```sh
-npm install focusjourney
+npm install --save-dev focusjourney
 npx playwright install chromium --only-shell
-npx --no-install focusjourney --version
-```
-
-For a test-only dependency, use `npm install --save-dev focusjourney`.
-No repository clone is needed.
-
-## Start with a dialog, menu and form
-
-[Five-minute setup and integration guide](docs/start.md) covers Playwright
-Test, GitHub Actions and editing a test. With the package and Chromium
-installed, run
-
-```sh
 npx --no-install focusjourney init
-npx --no-install focusjourney validate focusjourney/journeys.json
 npx --no-install focusjourney focusjourney/journeys.json
 ```
 
-Open `focusjourney-report/report.html`. Use a new directory for each init.
-The original `focusjourney CONFIG` CLI still works.
+Expect **three PASS results** and exit 0. Open
+`focusjourney-report/report.html` locally. The generated dialog, menu and
+form are yours to edit. Try changing the last dialog expectation from
+`#review` to `#done`, rerun, then restore it. Use
+`npx --no-install focusjourney validate focusjourney/journeys.json` to check
+configuration without launching a browser. Use `init new-folder` if the
+default folder already exists.
+
+## Watch focus return or disappear
+
+```sh
+npx --no-install focusjourney demo
+```
+
+This standalone demo needs no init. **Exit 1 is expected here.** Open
+`focusjourney-demo/report.html`. Both journeys press the same three keys.
+In the second, a deliberately inserted `blur()` removes focus after the
+dialog closes. The control should fail at step 3 with `FOCUS_MISMATCH` and
+`FOCUS_LOST`. A different outcome needs investigation.
+
+| 1 · Tab reaches the button | 2 · Enter opens the dialog |
+| --- | --- |
+| ![Review schedule has a green focus outline](media/01-tab.png) | ![Done has focus in the open dialog](media/02-enter.png) |
+| **3 · Escape restores focus** | **3 · Escape in the intentional control** |
+| ![Focus returns to Review schedule](media/03-return.png) | ![The control removes focus and the outline disappears](media/04-control.png) |
+
+![Actual Chromium report showing one pass and the intentional failure after Escape](media/report.png)
+
+The screenshots use only the bundled synthetic page. Normal CLI runs save
+HTML and JSON without taking screenshots. This exercise shows a known
+failure in our example. It makes no claim about another application.
+
+Use `--out DIR` for separate reports. Reusing a directory replaces its
+report files. For CI use the passing starter or your reviewed configuration.
+[Set up a Playwright Test spec and GitHub Actions](docs/start.md).
 
 ## Cross-browser runs
 
@@ -75,20 +98,18 @@ checkout. To test a local build instead, run `npm pack` from source and install
 the resulting tarball. The source manifest retains a private guard; the
 reviewed registry artifact is deliberately published without it.
 
-Given a Playwright Page named `page` already on your test fixture, use
+Given a Playwright Page named `page` already on the generated dialog.html, use
 
 ```js
 import { runJourney } from 'focusjourney';
 import assert from 'node:assert/strict';
 
 const result = await runJourney(page, {
-  name: 'Change delivery note without a mouse',
+  name: 'Review the schedule without a mouse',
   steps: [
-    { press: 'Tab', focus: '#open', checkVisible: true },
-    { press: 'Enter', within: '#modal', label: 'Focus moves into the dialog' },
-    { press: 'Tab', focus: '#close' },
-    { press: 'Tab', within: '#modal', label: 'Tab must stay in the dialog' },
-    { press: 'Escape', focus: '#open', outside: '#modal' }
+    { press: 'Tab', focus: '#review', checkVisible: true },
+    { press: 'Enter', within: 'dialog[open]', label: 'Focus moves into the dialog' },
+    { press: 'Escape', focus: '#review', outside: 'dialog' }
   ]
 });
 assert.equal(result.status, 'PASS', JSON.stringify(result));
@@ -103,7 +124,7 @@ npx --no-install focusjourney focusjourney/journeys.json --out demo-output
 ```
 
 Configuration: `{"journeys":[{"name":"example","url":"./fixture.html","steps":[{"press":"Tab","focus":"#button"}]}]}`.
-URL paths resolve relative to the config. Local files and HTTP(S) on localhost, 127.0.0.1 and [::1] are permitted by default. Local mode closes WebSockets and blocks service workers; remote targets require `--allow-remote` and authorization. The standalone CLI starts a fresh browser context per journey. Non-local HTTP(S) requests are blocked by default. Use trusted fixtures only. See SECURITY.md for limitations.
+The built-in demo uses local files and refuses --allow-remote. Use ./demo for a configuration file named demo. URL paths resolve relative to the config. Local files and HTTP(S) on localhost, 127.0.0.1 and [::1] are permitted by default. Local mode closes WebSockets and blocks service workers; remote targets require `--allow-remote` and authorization. The standalone CLI starts a fresh browser context per journey. Non-local HTTP(S) requests are blocked by default. Use trusted fixtures only. See SECURITY.md for limitations.
 
 | Step | Purpose |
 | --- | --- |

@@ -366,16 +366,65 @@ export function renderReport(results) {
       results.filter((r) => r.status === k).length,
     ]),
   );
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusJourney report</title><style>
-*{box-sizing:border-box}body{overflow-wrap:anywhere;font-family:system-ui,sans-serif;background:#f4f6fb;color:#17233c;margin:0;padding:24px}main{max-width:1020px;margin:auto}h1{font-size:clamp(24px,5vw,36px);margin:0}p{line-height:1.55}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.card,section{background:white;border:1px solid #dfe5ef;border-radius:12px;padding:18px}.card{flex:1;min-width:110px}.count{font-size:34px;font-weight:800}.PASS{color:#176846}.FAIL{color:#a2263b}.REVIEW{color:#855200}section{margin:12px 0}h2{font-size:18px;margin:0 0 8px}li{margin:8px 0;padding:8px 0;border-bottom:1px solid #dfe5ef}small{color:#4d5e75}ol{padding-left:22px}.badge{display:inline-block;font-size:12px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:3px 6px;margin-right:8px}</style>
-<main><p><strong>FOCUSJOURNEY / 0.5.1</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
-    counts,
-  )
-    .map(
-      ([k, v]) =>
-        `<div class="card"><strong class="${k}">${k}</strong><div class="count">${v}</div></div>`,
+  const attention = results
+    .map((r, i) =>
+      r.status === "PASS"
+        ? ""
+        : `<a href="#journey-${i}">${escape(r.name)}</a>`,
     )
-    .join("")}</div>
-<nav aria-label="Needs attention">${results.map((r, i) => (r.status === "PASS" ? "" : `<p><a href="#journey-${i}">${escape(r.status)} · ${escape(r.name)}</a></p>`)).join("")}</nav>
-${results.map((r, i) => `<section id="journey-${i}"><h2><span class="badge ${escape(r.status)}">${escape(r.status)}</span>${escape(r.name)}</h2><small>${r.browser ? escape(r.browser) + " · " : ""}${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small><ol>${r.steps.map((s) => `<li><strong class="${escape(s.status)}">${escape(s.status)}</strong> · ${escape(s.label)} <small>(${escape(s.action)})</small>${s.actual ? `<small> · ${s.actual.lost ? "focus lost" : escape(s.actual.tag)}${s.actual.hidden ? " · hidden" : ""}${s.actual.offscreen ? " · outside viewport" : ""}</small>` : ""}${s.findings.map((f) => `<p><b>${escape(f.code)}</b>: ${escape(f.message)}</p>`).join("")}</li>`).join("")}</ol></section>`).join("")}<p><small>By design, no form values, URLs, page text, network bodies, cookies or screenshots are recorded. Scenario labels are user-supplied; review before sharing.</small></p></main></html>`;
+    .join("");
+  const stepRow = (s, i) => {
+    const actual = s.actual;
+    const observed = actual
+      ? [
+          actual.lost ? "Focus lost" : actual.tag,
+          actual.hidden ? "hidden" : "",
+          actual.offscreen ? "offscreen" : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+    return `<li class="${escape(s.status)}"><div class="row">
+    <span class="number">${i + 1}</span><kbd>${escape(s.action)}</kbd>
+    <span class="label">${escape(s.label)}</span><small>${escape(observed)}</small>
+    <strong>${escape(s.status)}</strong></div>
+    ${s.findings.map((f) => `<p><code>${escape(f.code)}</code> ${escape(f.message)}</p>`).join("")}</li>`;
+  };
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusJourney report</title><style>
+*{box-sizing:border-box}
+body{margin:0;padding:28px 4%;background:#f0f3fa;color:#172444;font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:980px;margin:auto}
+header,section{border-radius:16px;overflow:hidden}
+header{background:#172444;color:white;padding:22px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{letter-spacing:.14em;font-size:13px;color:#a9e8dc;font-weight:750}
+h1{margin:4px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.2}
+.stats{display:flex;gap:22px;text-align:center;font-size:12px;font-weight:700}
+.stats span{display:block;font-size:26px;line-height:1.2}
+.PASS{color:#086456;--tint:#e1f6ef}
+.FAIL{color:#a92343;--tint:#ffebef}
+.REVIEW{color:#825100;--tint:#fff2d2}
+.stats .PASS{color:#8ce4ce}.stats .FAIL{color:#ffadbf}.stats .REVIEW{color:#ffdb97}
+nav{margin:18px 4px;font-size:15px}a{color:#263f99;margin-left:12px;text-underline-offset:3px}
+section{background:white;border:1px solid #d5ddeb;margin:14px 0;scroll-margin-top:16px}
+section:target{outline:3px solid #455bb3}
+.title{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:16px 22px}
+h2{margin:0;font-size:19px;flex:auto}
+small,footer,.number{color:#465672;font-size:14px}
+.badge{font-size:12px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:5px 10px;background:var(--tint)}
+ol{margin:0;padding:0;list-style:none}
+li{border-top:1px solid #e0e6f0;padding:10px 22px}
+li.FAIL,li.REVIEW{background:var(--tint)}
+.row{display:grid;grid-template-columns:22px 106px 1fr minmax(100px,auto) 66px;align-items:center;gap:10px}
+kbd{justify-self:start;border:1px solid #bcc7da;box-shadow:0 2px #d2dbea;border-radius:6px;padding:2px 9px;font:600 14px/1.45 monospace;color:#253659;background:white}
+.label{color:#172444;font-weight:550}.row strong{text-align:right;font-size:13px}
+li p{margin:8px 0 2px 32px;font-size:15px}
+code{font-weight:700}footer{margin:18px 4px}
+@media(max-width:690px){body{padding:12px}header,.title,li{padding:14px}.row{grid-template-columns:18px 1fr auto;gap:6px}.label{grid-column:2/-1}.row strong{grid-row:1;grid-column:3}.row small{grid-column:2/-1}li p{margin-left:0}.stats{gap:16px}}
+</style><main><header><div><div class="brand">FOCUSJOURNEY · 0.6.0</div><h1>Keyboard journey report</h1></div>
+<div class="stats">${Object.entries(counts)
+    .map(([k, v]) => `<div class="${k}"><span>${v}</span>${k}</div>`)
+    .join("")}</div></header>
+${attention ? `<nav aria-label="Needs attention"><strong>Needs attention</strong>${attention}</nav>` : ""}
+${results.map((r, i) => `<section id="journey-${i}"><div class="title"><span class="badge ${escape(r.status)}">${escape(r.status)}</span><h2>${escape(r.name)}</h2><small>${r.browser ? escape(r.browser) + " · " : ""}${r.steps.length} steps · ${escape(r.notRun)} not run · ${escape(r.ms)} ms</small></div><ol>${r.steps.map(stepRow).join("")}</ol></section>`).join("")}
+<footer>PASS covers only the configured checks. Review labels and element metadata before sharing.</footer></main></html>`;
 }

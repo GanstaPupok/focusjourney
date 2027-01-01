@@ -40,6 +40,8 @@ const expected = [
   "docs/record.md",
   "docs/start.md",
   "src/cli.js",
+  "src/demo/dialog.html",
+  "src/demo/journeys.json",
   "src/index.js",
   "src/index.d.ts",
   "src/config.js",

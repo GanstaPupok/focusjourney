@@ -1,0 +1,52 @@
+{
+  "journeys": [
+    {
+      "name": "Dialog restores focus",
+      "url": "dialog.html",
+      "steps": [
+        {
+          "press": "Tab",
+          "focus": "#review",
+          "label": "Reach Review schedule"
+        },
+        {
+          "press": "Enter",
+          "focus": "#done",
+          "within": "dialog[open]",
+          "label": "Move focus to Done"
+        },
+        {
+          "press": "Escape",
+          "focus": "#review",
+          "outside": "dialog",
+          "expectNoFocusLoss": true,
+          "label": "Return to Review schedule"
+        }
+      ]
+    },
+    {
+      "name": "Lost focus \u00b7 intentional control",
+      "url": "dialog.html?control",
+      "steps": [
+        {
+          "press": "Tab",
+          "focus": "#review",
+          "label": "Reach Review schedule"
+        },
+        {
+          "press": "Enter",
+          "focus": "#done",
+          "within": "dialog[open]",
+          "label": "Move focus to Done"
+        },
+        {
+          "press": "Escape",
+          "focus": "#review",
+          "outside": "dialog",
+          "expectNoFocusLoss": true,
+          "label": "Return to Review schedule"
+        }
+      ]
+    }
+  ]
+}

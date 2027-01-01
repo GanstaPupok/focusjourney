@@ -31,7 +31,7 @@ async function config(t) {
   };
 }
 test("CLI version and help", async () => {
-  assert.equal((await invoke("--version")).stdout.trim(), "0.5.1");
+  assert.equal((await invoke("--version")).stdout.trim(), "0.6.0");
   assert.match((await invoke("--help")).stdout, /Usage/);
   assert.equal((await invoke()).code, 2);
 });
@@ -147,4 +147,66 @@ test("browser option rejects unsupported engines and non-Chromium executable ove
     ).stderr,
     /Chromium only/,
   );
+});
+test("built-in demo has exactly one intentional focus restoration failure", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "fj-demo-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const run = await invoke("demo", "--out", dir);
+  assert.equal(run.code, 1, run.stderr);
+  assert.match(run.stdout, /Step 3 \(Escape\) FOCUS_LOST/);
+  const results = JSON.parse(await readFile(join(dir, "report.json")));
+  assert.deepEqual(
+    results.map((r) => r.status),
+    ["PASS", "FAIL"],
+  );
+  assert.deepEqual(
+    results[1].steps.map((s) => s.status),
+    ["PASS", "PASS", "FAIL"],
+  );
+  assert.deepEqual(
+    results[1].steps[2].findings.map((f) => f.code),
+    ["FOCUS_MISMATCH", "FOCUS_LOST"],
+  );
+  const html = await readFile(join(dir, "report.html"), "utf8");
+  assert.match(html, /intentional control/);
+  assert.match(html, /<kbd>Escape<\/kbd>/);
+  assert.doesNotMatch(html, /<script|https?:\/\//i);
+});
+test("demo is local only and does not consume an arbitrary fixture", async () => {
+  for (const arg of [
+    "--allow-remote",
+    "fixture.html",
+    "https://example.invalid",
+  ]) {
+    const run = await invoke("demo", arg);
+    assert.equal(run.code, 2);
+  }
+});
+test("missing config and existing starter give recovery instructions", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "fj-missing-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const missing = await invoke("validate", join(dir, "absent.json"));
+  assert.equal(missing.code, 2);
+  assert.match(missing.stderr, /focusjourney init/);
+  assert.doesNotMatch(missing.stderr, /ENOENT/);
+  const exists = await invoke("init", dir);
+  assert.equal(exists.code, 2);
+  assert.match(exists.stderr, /Nothing overwritten/);
+});
+test("missing browser points to the specific install command", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "fj-no-browser-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: dir };
+  delete env.CHROME;
+  const result = await new Promise((resolve) =>
+    execFile(
+      process.execPath,
+      [cli, "demo", "--out", dir],
+      { env, timeout: 10000 },
+      (e, _, stderr) => resolve({ code: e?.code, stderr }),
+    ),
+  );
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /npx playwright install chromium --only-shell/);
+  assert.ok(!result.stderr.includes(dir));
 });

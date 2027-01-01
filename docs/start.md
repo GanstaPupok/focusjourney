@@ -1,71 +1,99 @@
-# First run and integration
+# From npm to an existing Playwright project
 
-With Node 20+ in a Node project, run these commands in order. Browser download
-time varies. If CHROME points to an installed compatible Chromium, skip
-the browser installation step.
+Use Node 20+ and FocusJourney 0.6.0 or newer. Run these commands from the
+project root. Skip init if you already have the starter. A compatible
+CHROME executable can replace the Chromium download.
 
 ```sh
-npm install focusjourney
+npm install -D focusjourney
 npx playwright install chromium --only-shell
 npx --no-install focusjourney init
 npx --no-install focusjourney validate focusjourney/journeys.json
 npx --no-install focusjourney focusjourney/journeys.json
 ```
 
-Open focusjourney-report/report.html. All three local examples should pass.
-To see a failure, change the final focus in the dialog journey to #done
-and rerun the last command. Follow the FAIL link and inspect the failing
-key, observed tag and finding. Restore #review.
+Open focusjourney-report/report.html. Expect a passing dialog, menu and form.
+To compare restored and lost focus on a separate fixture run
+`npx --no-install focusjourney demo`. It returns 1 for the intentional
+control. Open focusjourney-demo/report.html and follow the Needs attention
+link. Use the key and the observed focus to distinguish a wrong destination
+from losing focus to the body. Keep this control out of ordinary pass gates.
 
-The default starter directory must be new. Use `init new-folder` to change it.
-The local Draft 7 schema supports editor completion. Validation checks structure,
-key combinations, budgets and URL policy without launching a browser. Zero-based
-journeys[i] and steps[j] locate errors in JSON. Reports use one-based steps.
-Only a run can check CSS syntax, reachability and behavior.
+## Adapt one journey
 
-## Replace one example
-
-Point url at an authorized local app, remove the other journeys, and replace
-the example IDs with stable selectors owned by your tests, for instance
-`[data-fj="open"]`. Avoid user text, generated classes and long DOM paths.
-Specify the result you want after each key. Keep the first Tab if reaching
-the widget is part of the test. The examples demonstrate assertions and
-are not complete widget implementations.
+1. Copy journeys.json beside the original, retain one journey and change
+   its url to a trusted local page. Relative paths start at the JSON file.
+2. Replace example IDs with stable test-owned selectors such as
+   `[data-fj="open"]`. Avoid user text, generated classes and DOM positions.
+3. State the destination after each key. Keep the first Tab when keyboard
+   access to the widget matters. A press alone makes no assertion.
+4. Validate and run your copy. Editor hints come from the adjacent Draft 7
+   schema. Validation checks structure, key combinations, budgets and URL
+   policy. Only a browser can check CSS and behavior. JSON diagnostics use
+   zero-based indices. Report steps start at one.
 
 ## Existing Playwright Test suite
 
-Install `focusjourney` from npm as above and copy the starter directory
-to the project root. The following ESM spec works with Playwright Test. Use
-your existing page setup instead of goto when your application needs it.
+Save this example as `tests/focusjourney.spec.mjs` with the generated
+`focusjourney/` directory at the repository root. In a new project install
+`npm install -D @playwright/test` first. If Playwright versions differ,
+install the browser required by your own runner as well. The API uses
+your Page, navigation and network settings. The CLI local guard does not
+apply to an API call. Use only reviewed fixtures.
 
 ```js
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { runJourney } from 'focusjourney'
 
-const config = new URL('./focusjourney/journeys.json', import.meta.url)
-const { journeys } = JSON.parse(await readFile(config, 'utf8'))
+const file = new URL('../focusjourney/journeys.json', import.meta.url)
+const { journeys } = JSON.parse(await readFile(file, 'utf8'))
 for (const journey of journeys) {
-  test(journey.name, async ({page}) => {
-    await page.goto(new URL(journey.url, config).href)
+  test(journey.name, async ({ page }) => {
+    await page.goto(new URL(journey.url, file).href)
     const result = await runJourney(page, journey)
-    expect(result.status, JSON.stringify(result.steps)).toBe('PASS')
+    const findings = result.steps.flatMap(step =>
+      step.findings.map(f => step.index + ' ' + step.action + ' ' + f.code))
+    expect(result.status, findings.join('\n')).toBe('PASS')
   })
 }
 ```
 
+Run `npx --no-install playwright test tests/focusjourney.spec.mjs`.
+Use your existing setup and readiness checks for an application under test.
+A test runner that specifies a full Chrome channel may need a full browser
+installation instead of --only-shell.
+
 ## GitHub Actions
 
-In a consumer project commit the dependency manifest and lockfile.
-Commit the reviewed test fixtures.
-Add these steps after checkout and setup-node. Only retain reports with
-synthetic labels and safe metadata. No upload is required.
+Commit your dependency manifest, lockfile and reviewed fixtures. This job
+fails on FAIL, REVIEW or a setup error. Save it as
+`.github/workflows/focusjourney.yml`. To run the spec instead of the CLI
+replace the final command with the Playwright Test command above.
 
 ```yaml
-- run: npm ci
-- run: npx playwright install --with-deps chromium --only-shell
-- run: npx --no-install focusjourney validate focusjourney/journeys.json
-- run: npx --no-install focusjourney focusjourney/journeys.json
+name: Keyboard checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  focus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx --no-install focusjourney validate focusjourney/journeys.json
+      - run: npx --no-install focusjourney focusjourney/journeys.json
 ```
 
-For this source repository, see .github/workflows/ci.yml.
+The job does not upload reports. Review any metadata and labels before
+sharing. The FocusJourney source CI separately checks the expected control
+with `npm run check:demo`. Never suppress all nonzero exits.

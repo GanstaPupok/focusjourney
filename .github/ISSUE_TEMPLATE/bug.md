@@ -14,3 +14,7 @@ Include synthetic HTML, JSON and the command or API call.
 ## Expected focus after each key
 
 ## Observed focus, status and finding codes
+
+If you used the built-in demo, its second journey intentionally fails on
+Escape. Include the actual failing step and whether the same issue occurs
+on the passing starter. Never attach reports from private pages.

@@ -4,7 +4,15 @@ import { pathToFileURL } from "node:url";
 import { validateJourney } from "./index.js";
 
 export async function init(dir = "focusjourney") {
-  await mkdir(dir);
+  try {
+    await mkdir(dir);
+  } catch (e) {
+    if (e.code === "EEXIST")
+      throw Error(
+        "Starter directory already exists. Nothing overwritten. Use init with a new directory or run the existing journeys.json.",
+      );
+    throw e;
+  }
   for (const name of [
     "schema.json",
     "journeys.json",
@@ -26,7 +34,16 @@ export const local = (u) =>
     ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname));
 
 export async function prepare(path, allowRemote = false) {
-  const raw = await readFile(path, "utf8");
+  let raw;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT")
+      throw Error(
+        "Config not found. Check the path or run focusjourney init to create focusjourney/journeys.json.",
+      );
+    throw e;
+  }
   let config;
   try {
     config = JSON.parse(raw);

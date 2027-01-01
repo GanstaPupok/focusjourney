@@ -21,6 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
       - run: npm run demo:pass
+      - run: npm run check:demo
       - run: npm run check:pack
   other-engines:
     runs-on: ubuntu-latest
@@ -42,3 +43,6 @@ jobs:
         env:
           FJ_BROWSER: ${{ matrix.engine }}
       - run: node src/cli.js src/starter/journeys.json --browser ${{ matrix.engine }}
+      - run: npm run check:demo
+        env:
+          FJ_BROWSER: ${{ matrix.engine }}

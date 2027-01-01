@@ -7,3 +7,4 @@ focusjourney-report/
 *.log
 coverage/
 .DS_Store
+focusjourney-demo/

@@ -2,15 +2,16 @@
 import { record } from "./record.js";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { init, prepare, local } from "./config.js";
 import { runJourney, renderReport } from "./index.js";
 const args = process.argv.slice(2);
 const help = () =>
   console.log(
-    "Usage: focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
+    "Usage: focusjourney demo [--out DIR] [--browser ENGINE] (intentional control, exit 1)\n       focusjourney init [NEW_DIR] | validate CONFIG | --version | --help\n       focusjourney record fixture.html --out draft.json\n       focusjourney <config.json> [--browser chromium|firefox|webkit] [--out DIR] [--executable-path FILE] [--allow-remote]\nUse --version for version. Only run against authorized test pages. Default permits local files and loopback HTTP(S) only. Exit 0 PASS, 1 FAIL/REVIEW, 2 configuration/runtime error.",
   );
-if (args.length === 1 && args[0] === "--version") console.log("0.5.1");
+if (args.length === 1 && args[0] === "--version") console.log("0.6.0");
 else if (!args.length || args[0] === "--help") {
   help();
   process.exitCode = args.length ? 0 : 2;
@@ -26,8 +27,12 @@ else if (!args.length || args[0] === "--help") {
       if (validate) args.shift();
       if (!args.length || args[0].startsWith("--"))
         throw Error("Expected config path");
-      const path = resolve(args.shift());
-      let out = "focusjourney-report",
+      const demo = !validate && args[0] === "demo";
+      const input = args.shift();
+      const path = demo
+        ? fileURLToPath(new URL("./demo/journeys.json", import.meta.url))
+        : resolve(input);
+      let out = demo ? "focusjourney-demo" : "focusjourney-report",
         engine = "chromium",
         executablePath,
         allowRemote = false;
@@ -55,6 +60,8 @@ else if (!args.length || args[0] === "--help") {
         else if (arg === "--allow-remote") allowRemote = true;
         else throw Error("Invalid argument: " + arg);
       }
+      if (demo && allowRemote)
+        throw Error("The built-in demo is local only. Remove --allow-remote.");
       const prepared = await prepare(path, allowRemote);
       if (validate)
         console.log(
@@ -66,18 +73,37 @@ else if (!args.length || args[0] === "--help") {
         if (engine !== "chromium" && executablePath)
           throw Error("--executable-path supports Chromium only");
         if (engine === "chromium") executablePath ??= process.env.CHROME;
-        const browser = await { chromium, firefox, webkit }[engine].launch({
-          executablePath,
-          headless: true,
-          // Browsers may follow redirects without another Playwright route callback.
-          // Send non-loopback traffic to a closed proxy as a second guard.
-          ...(!allowRemote && {
-            proxy: {
-              server: "http://127.0.0.1:1",
-              bypass: "localhost,127.0.0.1,[::1]",
-            },
-          }),
-        });
+        if (demo)
+          console.log(
+            "Local demo · expect one PASS and one intentional FAIL after Escape (exit 1).",
+          );
+        const browser = await { chromium, firefox, webkit }[engine]
+          .launch({
+            executablePath,
+            headless: true,
+            // Browsers may follow redirects without another Playwright route callback.
+            // Send non-loopback traffic to a closed proxy as a second guard.
+            ...(!allowRemote && {
+              proxy: {
+                server: "http://127.0.0.1:1",
+                bypass: "localhost,127.0.0.1,[::1]",
+              },
+            }),
+          })
+          .catch((error) => {
+            if (executablePath && error.message.includes("doesn't exist"))
+              throw Error(
+                "Browser executable not found. Check CHROME or --executable-path.",
+              );
+            if (error.message.includes("Executable doesn't exist"))
+              throw Error(
+                "Browser missing. Run npx playwright install " +
+                  engine +
+                  (engine === "chromium" ? " --only-shell" : "") +
+                  " and retry.",
+              );
+            throw error;
+          });
         const results = [];
         try {
           for (const { j, url } of prepared) {
@@ -113,7 +139,9 @@ else if (!args.length || args[0] === "--help") {
                   console.log(
                     "  Step " +
                       step.index +
-                      " " +
+                      " (" +
+                      step.action +
+                      ") " +
                       finding.code +
                       " — " +
                       finding.message,

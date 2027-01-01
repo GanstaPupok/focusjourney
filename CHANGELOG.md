@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- Run the bundled focus restoration exercise with focusjourney demo.
+  The second run intentionally loses focus. The CLI returns 1 as usual.
+- Show the triggering key with each CLI finding and align keys, targets and
+  observations in the offline report. Add actionable setup errors.
+- Check both demo outcomes and the exact failure in CI. Add real synthetic
+  screenshots, npm quickstarts and a runnable Playwright Test example.
+- The bare CLI argument demo is now reserved. Use ./demo for a config named demo.
+
 ## 0.5.1
 
 - Document installation from the public npm registry in English and Russian.

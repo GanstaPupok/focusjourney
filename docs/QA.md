@@ -67,3 +67,21 @@ is outside the test. Exact paths, selectors and timing are in the runner.
 
 All six passed with no observed page errors. These runs cover local examples
 only. They establish neither adoption nor real application bugs or WCAG compliance.
+
+## Installed restoration demo (0.6.0)
+
+Run `npx --no-install focusjourney demo` in an installed project. The
+bundled src/demo/journeys.json points at the same standalone local dialog
+with and without the control flag. Both use Tab, Enter and Escape. Native
+restoration returns to #review. The control blurs #review on close. Expect
+one PASS and a FAIL on Escape with FOCUS_MISMATCH and FOCUS_LOST on body.
+Exit 1 indicates that the CLI preserved the failure. Durations vary.
+
+From a source checkout run `npm run check:demo` to verify the full result,
+including exit status, keys and finding codes. Run `npm run capture:demo`
+only in a trusted clean source checkout to regenerate the four PNG frames
+and report in media/. That maintainer script accepts no page URL, launches
+the bundled example and reads a fresh temporary report. Normal tests and
+CLI usage never create screenshots. The report comes from the CLI run.
+The individual frames use a second pass with the same keys and assertions
+on the focused element in a compact viewport.
