@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.1 (release candidate)
+
+- Require real focus for outside and visibility assertions unless allowBody is set.
+- Follow slots in open shadow trees. Stop Tab search on invalid companion CSS.
+- Reject ignored maxTabs and timeoutMs combinations and unknown CLI config keys.
+- Reject hosted files, embedded URL credentials, blank URLs and HTTP error pages.
+  Add socket blocking, redirect guard, CLI tests and --version.
+- Add a passing demo, pinned comparison harness, CI and contribution guidance.
+  Rename the local package from focusjourney-poc to focusjourney. Keep npm publishing disabled.
+
+## 0.1.0 (prototype)
+
+- Initial keyboard contracts, Chromium CLI, offline reports and integration fixtures.

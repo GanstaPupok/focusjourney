@@ -1,0 +1,102 @@
+# FocusJourney 0.1.1 · release candidate
+
+[Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
+
+FocusJourney is a small Playwright helper and CLI for testing explicit keyboard-only workflows: move focus with Tab, enter a menu or dialog, stay in the correct container, close it, and verify focus returns. It produces an offline JSON and HTML report with specific failed assertions. It complements axe, manual screen-reader testing and the accessibility scanner ecosystem. It is not a WCAG compliance scanner.
+
+## Quick start from source
+
+Requires Node.js 20+ and a Playwright Chromium browser. From the project root:
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+npm test
+npm run demo:pass
+```
+
+Open `demo-output/pass/report.html` for the passing example. Run `npm run demo` to include three intentionally broken workflows (exit 1). Open `demo-output/report.html` or read `demo-output/report.json`. The A11y Dialog and MicroModal fixtures integrate the actual open-source packages as dev dependencies, using our own inert HTML pages. No commercial app code or real customer data is included.
+
+If using a separately installed Chromium, set `CHROME` to its executable path before running tests or use `--executable-path` with the CLI.
+
+## Integrate with Playwright
+
+Run `npm pack` in the source root, then install the resulting tarball in a local
+ESM project with `npm install ./focusjourney-0.1.1.tgz` after copying it there.
+Use `npx --no-install focusjourney --help` in that project. The tarball contains
+the runtime and docs. Examples and tests require the source checkout. The
+package is marked private to prevent accidental npm publication.
+
+Given a Playwright Page named `page` already on your test fixture, use
+
+```js
+import { runJourney } from 'focusjourney';
+import assert from 'node:assert/strict';
+
+const result = await runJourney(page, {
+  name: 'Change delivery note without a mouse',
+  steps: [
+    { press: 'Tab', focus: '#open', checkVisible: true },
+    { press: 'Enter', within: '#modal', label: 'Focus moves into the dialog' },
+    { press: 'Tab', focus: '#close' },
+    { press: 'Tab', within: '#modal', label: 'Tab must stay in the dialog' },
+    { press: 'Escape', focus: '#open', outside: '#modal' }
+  ]
+});
+assert.equal(result.status, 'PASS', JSON.stringify(result));
+```
+
+The caller controls page navigation, network policy and setup. Use synthetic data. There is no crawler, no built-in telemetry, and no interaction beyond explicitly configured keys and bounded Tab search. Do not send Enter/Space on real checkout, delete or publish controls.
+
+## CLI
+
+```sh
+node src/cli.js examples/journeys.json --out demo-output
+```
+
+Configuration: `{"journeys":[{"name":"example","url":"./fixture.html","steps":[{"press":"Tab","focus":"#button"}]}]}`.
+URL paths resolve relative to the config. Local files and HTTP(S) on localhost, 127.0.0.1 and [::1] are permitted by default. Local mode closes WebSockets and blocks service workers; remote targets require `--allow-remote` and authorization. The standalone CLI starts a fresh browser context per journey. Non-local HTTP(S) requests are blocked by default. Use trusted fixtures only. See SECURITY.md for limitations.
+
+| Step | Purpose |
+| --- | --- |
+| `press` | Tab, Shift+Tab, Escape, Enter, Space, arrows, Home/End/PageUp/PageDown |
+| `focus` | Focus matches the given CSS selector (including simple selectors in open shadow roots) |
+| `within` / `outside` | Focus is in/outside a container, including self and assigned slots |
+| `reachable` | Tab at most `maxTabs` times to reach a control, default 30, max 100 |
+| `expectNoFocusLoss` | Reject missing focus or focus on body/document root |
+| `checkVisible` | Flag hidden, off-screen or zero-sized focused elements; not a focus-ring contrast test |
+| `timeoutMs` | Wait for an expected state (default 500ms, bounded to 10 seconds, incompatible with reachable) |
+
+Use 1–100 journeys of 1–250 steps. A step may include a string `label`.
+A press alone sends input with no focus expectation. Assertions sample the
+first matching state and may miss later focus changes. Tab search includes
+the current element and samples about 20 ms after each Tab. Use `maxTabs`
+only with `reachable`. An outside assertion can pass for an absent container.
+Combine it with an explicit destination to verify restoration.
+
+Steps may combine checks; `reachable` cannot be combined with `press`. Checks use native CSS selectors; Playwright-specific selector extensions are not accepted. Main-frame open shadow roots are supported; iframe focus is REVIEW rather than a false pass. Native tab order may differ by browser and OS. Explicitly use `allowBody` only if focus on body is intentional. Results stop at first failure by default; API option `continueOnFailure` gives more observations, but a failed step may invalidate later preconditions. CLI exit codes: PASS=0, FAIL/REVIEW=1, config or runtime failure=2.
+
+## Scope / limitations
+
+- Explicit behavioral assertions; no general accessibility score, manual accessibility certification, screen-reader emulation or complete WCAG coverage.
+- Visibility check is a heuristic for hidden/offscreen focus, not a measurement of outline visibility or contrast.
+- Tests currently verified on Chromium only. Cross-browser and actual assistive technology testing are a future, separate step.
+- No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
+- This is a private candidate; the npm name and public repo name have not been reserved.
+
+## Choosing a tool
+
+Use Playwright directly for application setup, custom locators, complex waits,
+and assertions across frames. FocusJourney uses Playwright for input and
+packages recurring focus checks as JSON steps with finding codes and offline
+reports. A small Playwright test can implement the same assertions.
+Rule-based scanners such as axe-core can examine a page for other issues,
+including missing accessible names, without a hand-written focus journey.
+Run both where appropriate. See [the four-state experiment](docs/QA.md).
+
+Closed shadow internals, cross-root CSS combinators, occlusion, focus-ring
+contrast and transient states are outside the checks. REVIEW means the
+runner encountered an iframe. CLI navigation errors return 2. Invalid CSS
+detected during a step produces a finding and exit 1.
+
+MIT licensed. See [contribution guidance](CONTRIBUTING.md).

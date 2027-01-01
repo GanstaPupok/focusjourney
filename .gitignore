@@ -1,0 +1,9 @@
+node_modules/
+demo-output/
+focusjourney-report/
+*.tgz
+
+.env*
+*.log
+coverage/
+.DS_Store

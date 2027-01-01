@@ -1,0 +1,39 @@
+{
+  "name": "focusjourney",
+  "version": "0.1.1",
+  "description": "Explicit keyboard journey regression checks for Playwright",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "bin": {
+    "focusjourney": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node src/cli.js examples/journeys.json --out demo-output",
+    "demo:pass": "node src/cli.js examples/pass.json --out demo-output/pass"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  },
+  "devDependencies": {
+    "a11y-dialog": "^8.1.0",
+    "axe-core": "4.14.1",
+    "micromodal": "^0.4.10"
+  },
+  "license": "MIT",
+  "private": true
+}
