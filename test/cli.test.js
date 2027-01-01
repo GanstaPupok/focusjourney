@@ -31,7 +31,7 @@ async function config(t) {
   };
 }
 test("CLI version and help", async () => {
-  assert.equal((await invoke("--version")).stdout.trim(), "0.4.0");
+  assert.equal((await invoke("--version")).stdout.trim(), "0.5.0");
   assert.match((await invoke("--help")).stdout, /Usage/);
   assert.equal((await invoke()).code, 2);
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Add two reproducible application journeys with independent app state checks
+  and deliberately incorrect expectations as controls.
+- Check the npm package file list in CI and include repository metadata,
+  security guidance and release notes. Registry publication remains disabled.
+
 ## 0.4.0
 
 - Add Firefox and WebKit execution, report engine metadata and CI jobs.

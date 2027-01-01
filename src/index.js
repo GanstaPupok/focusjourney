@@ -368,7 +368,7 @@ export function renderReport(results) {
   );
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusJourney report</title><style>
 *{box-sizing:border-box}body{overflow-wrap:anywhere;font-family:system-ui,sans-serif;background:#f4f6fb;color:#17233c;margin:0;padding:24px}main{max-width:1020px;margin:auto}h1{font-size:clamp(24px,5vw,36px);margin:0}p{line-height:1.55}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.card,section{background:white;border:1px solid #dfe5ef;border-radius:12px;padding:18px}.card{flex:1;min-width:110px}.count{font-size:34px;font-weight:800}.PASS{color:#176846}.FAIL{color:#a2263b}.REVIEW{color:#855200}section{margin:12px 0}h2{font-size:18px;margin:0 0 8px}li{margin:8px 0;padding:8px 0;border-bottom:1px solid #dfe5ef}small{color:#4d5e75}ol{padding-left:22px}.badge{display:inline-block;font-size:12px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:3px 6px;margin-right:8px}</style>
-<main><p><strong>FOCUSJOURNEY / 0.4.0</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
+<main><p><strong>FOCUSJOURNEY / 0.5.0</strong></p><h1>Keyboard journey report</h1><p>Tests run against explicit keyboard contracts. PASS means only the assertions in that scenario succeeded. This is not a full accessibility audit.</p><div class="stats">${Object.entries(
     counts,
   )
     .map(

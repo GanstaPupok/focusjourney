@@ -1,6 +1,6 @@
 {
   "name": "focusjourney",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Explicit keyboard journey regression checks for Playwright",
   "type": "module",
   "exports": {
@@ -16,7 +16,10 @@
     "src",
     "README.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
   ],
   "engines": {
     "node": ">=20"
@@ -24,7 +27,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "demo": "node src/cli.js examples/journeys.json --out demo-output",
-    "demo:pass": "node src/cli.js examples/pass.json --out demo-output/pass"
+    "demo:pass": "node src/cli.js examples/pass.json --out demo-output/pass",
+    "test:apps": "node validation/apps.mjs",
+    "check:pack": "node validation/check-pack.mjs"
   },
   "dependencies": {
     "playwright": "1.66.1"
@@ -35,5 +40,21 @@
     "micromodal": "^0.4.10"
   },
   "license": "MIT",
-  "private": true
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GanstaPupok/focusjourney.git"
+  },
+  "homepage": "https://github.com/GanstaPupok/focusjourney#readme",
+  "bugs": {
+    "url": "https://github.com/GanstaPupok/focusjourney/issues"
+  },
+  "keywords": [
+    "accessibility",
+    "keyboard",
+    "focus",
+    "playwright",
+    "testing"
+  ],
+  "types": "./src/index.d.ts"
 }

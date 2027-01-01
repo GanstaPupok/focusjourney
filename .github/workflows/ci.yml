@@ -21,7 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
       - run: npm run demo:pass
-      - run: npm pack --dry-run
+      - run: npm run check:pack
   other-engines:
     runs-on: ubuntu-latest
     timeout-minutes: 15

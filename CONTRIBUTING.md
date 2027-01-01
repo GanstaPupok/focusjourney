@@ -11,3 +11,19 @@ Update the declarations, lockfile, examples and documentation when relevant.
 Describe the behavior change and tested environment in your pull request.
 Include only material you can contribute under MIT. Exclude generated reports,
 downloaded source trees and dependencies. See SECURITY.md for sensitive issues.
+
+## Package readiness
+
+Keep private enabled until a separate release decision. Run
+`npm run check:pack` to compare the npm dry run with the reviewed file list.
+Keep src/cli.js executable in Git. Build with `npm pack` outside any tracked
+release files, then install the local tgz in an empty ESM project.
+Check --version, init, validate, the generated config, the record guide,
+the Playwright Test example and type declarations. Install the matching
+Playwright browsers separately. Test the packed artifact on each target OS
+before claiming support. The npm archive excludes repository-only tests,
+validation scripts and source examples. It includes the init templates.
+
+Before any public registry release, verify the package name, owner access,
+license, package contents, supported versions and authorization again.
+Never commit registry configuration or credentials.

@@ -1,4 +1,4 @@
-# FocusJourney 0.4.0 · release candidate
+# FocusJourney 0.5.0 · release candidate
 
 [Краткая инструкция на русском](docs/README.ru.md) · [Validation and comparison](docs/QA.md) · [Security](SECURITY.md)
 
@@ -55,7 +55,7 @@ If using a separately installed Chromium, set `CHROME` to its executable path be
 ## Integrate with Playwright
 
 Run `npm pack` in the source root, then install the resulting tarball in a local
-ESM project with `npm install ./focusjourney-0.4.0.tgz` after copying it there.
+ESM project with `npm install ./focusjourney-0.5.0.tgz` after copying it there.
 Use `npx --no-install focusjourney --help` in that project. The tarball contains
 the runtime and docs. Examples and tests require the source checkout. The
 package is marked private to prevent accidental npm publication.
@@ -116,6 +116,17 @@ Steps may combine checks; `reachable` cannot be combined with `press`. Checks us
 - Local checks cover Chromium, Firefox and WebKit on Linux. Screen readers and physical devices need separate testing.
 - No form fields, DOM text, URL query, storage contents, network bodies, cookies or screenshots in the report. User-chosen scenario labels and browser-reported tag/role are recorded; review before sharing. User-controlled config is trusted. The CLI is for authorized local testing, not probing live systems.
 - This is an early public release candidate. The npm package is not published.
+
+## Reproduce application checks
+
+[Local TodoMVC and Markdown Editor examples](docs/APPS.md) include pinned
+revisions, setup, assertions, separate state checks and timings. Use
+`npm run test:apps -- "$APPS"` from source with the prepared trees. The two
+intentionally wrong expectations are controls. These are maintainer runs.
+No independent adoption or upstream defects are claimed.
+
+To inspect the package from source run `npm run check:pack`, then `npm pack`.
+The [package checklist](CONTRIBUTING.md) covers the local tarball.
 
 ## Choosing a tool
 
