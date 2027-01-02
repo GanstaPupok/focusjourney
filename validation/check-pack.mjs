@@ -35,6 +35,7 @@ export const expected = [
   "package.json",
   "docs/APPS.md",
   "docs/COMPONENTS.md",
+  "docs/FocusJourney-0.7.0-tutorial.md",
   "docs/browsers.md",
   "docs/QA.md",
   "docs/README.ru.md",
