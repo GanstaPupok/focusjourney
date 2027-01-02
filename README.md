@@ -1,5 +1,7 @@
 # FocusJourney 0.7.0
 
+[Hands-on tutorial: reproduce and fix a keyboard focus regression](docs/FocusJourney-0.7.0-tutorial.md)
+
 **Does focus return to the right button after Escape?** FocusJourney runs
 keyboard journeys in Playwright and shows which key moved focus away from
 its expected destination. Start with local examples, then use the same
